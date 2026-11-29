@@ -1,0 +1,58 @@
+---
+import "../styles/global.css";
+import Nav from "../components/Nav.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Marks the live nav destination (the one vermilion element). */
+  nav?: "work" | "contact" | null;
+  /** Hide the persistent nav (e.g. a focused detail view). */
+  showNav?: boolean;
+}
+
+const {
+  title,
+  description = "Senior product designer in Vilnius. Enterprise software, illustration, and work made with AI in the loop.",
+  nav = null,
+  showNav = true,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    {/* Social (COPY.md §7). og:image is the character at rest on
+        porcelain with the wordmark. Set `site` in astro.config to make
+        these absolute on the production domain. */}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL("/og.png", Astro.site ?? Astro.url)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL("/og.png", Astro.site ?? Astro.url)} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Self-hosted fonts (§3). Preload the two used above the fold. -->
+    <link rel="preload" href="/fonts/switzer-medium.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/martianmono-regular.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta name="theme-color" content="#F2F0EB" />
+    {/* Mark JS present before paint, so the walk vs the static vertical
+        version is chosen with no flash (no-JS keeps the static version). */}
+    <script is:inline>document.documentElement.classList.add("js");</script>
+  </head>
+  <body>
+    {showNav && <Nav current={nav} />}
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,128 @@
+---
+/**
+ * One stop, as a spread of a picture book (docs/picture-book.md §3, §7).
+ * Three stacks on a phone, always:
+ *
+ *   1. heading   Comic CAT, top
+ *   2. scene     the illustration, behind the ground line, the objects and the
+ *                character: ONE background group, with him standing in it
+ *   3. below the ground line: the body, then the call to action if there is one
+ *
+ * On a laptop the text is the left half and the illustration the right, never
+ * overlapping. The illustration is a BACKGROUND layer on both: it sits behind
+ * the ground line, the objects and the text; only the character is in front.
+ *
+ * Heading and body are split into lines and revealed line by line as the
+ * visitor scrolls (scripts/spreads.ts). Bench is its own component (its body
+ * is the testimonials).
+ */
+import type { Station } from "../data/stations";
+import SceneArt from "./SceneArt.astro";
+import StopCta from "./StopCta.astro";
+const { station } = Astro.props as { station: Station };
+---
+
+<section class="st-panel" aria-label={station.heading} data-panel={station.id} data-spread={station.id}>
+  <div class="sp-top">
+    <h2 class="sp-heading" data-a="heading" data-lines>{station.heading}</h2>
+    <SceneArt id={station.id} class="sp-art" />
+  </div>
+  <div class="sp-bottom">
+    <p class="sp-body" data-a="body" data-lines>{station.body}</p>
+    {station.cta && <StopCta ctas={station.cta} />}
+  </div>
+</section>
+
+<style>
+  /* Phone: the panel is the whole stage. The top stack ends exactly on the
+     ground line; the body and the button sit beneath it. */
+  .st-panel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .st-panel.is-on {
+    visibility: visible;
+  }
+  .sp-top {
+    flex: none;
+    box-sizing: border-box;
+    height: var(--ground-y);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: 0.5rem;
+    padding: var(--spread-top) var(--spread-margin) 0;
+  }
+  .sp-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.5rem var(--spread-margin) 0;
+  }
+
+  /* Comic CAT: the stop heading. */
+  .sp-heading {
+    position: relative;
+    z-index: 4;
+    margin: 0;
+    font-family: var(--font-comic-cat);
+    font-weight: 400;
+    font-size: var(--text-stop-heading);
+    line-height: var(--text-stop-heading--line-height);
+    letter-spacing: var(--text-stop-heading--letter-spacing);
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+  .sp-body {
+    position: relative;
+    z-index: 4;
+    margin: 0;
+    max-width: 52ch;
+    font-size: var(--text-stop-body);
+    line-height: var(--text-stop-body--line-height);
+    color: var(--color-ink);
+    text-wrap: pretty;
+  }
+
+  /* Laptop: text left, illustration right. */
+  @media (width >= 64rem) {
+    .st-panel {
+      inset: 0 0 calc(100% - var(--ground-y)) 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto auto auto 1fr;
+      column-gap: clamp(2rem, 5vw, 6rem);
+      padding: var(--spread-top) var(--spread-margin) 0;
+    }
+    .sp-top,
+    .sp-bottom {
+      display: contents;
+    }
+    .sp-heading {
+      grid-column: 1;
+      grid-row: 1;
+      max-width: 16ch;
+    }
+    .sp-body {
+      grid-column: 1;
+      grid-row: 2;
+      margin-top: 1.25rem;
+    }
+    .st-panel :global(.sp-cta) {
+      grid-column: 1;
+      grid-row: 3;
+      margin-top: 1.75rem;
+    }
+    .st-panel :global(.sp-art) {
+      grid-column: 2;
+      grid-row: 1 / -1;
+      align-self: stretch;
+      padding-bottom: 2vh;
+    }
+  }
+</style>

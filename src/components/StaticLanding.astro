@@ -1,0 +1,153 @@
+---
+/**
+ * The conventional vertical version of the landing. Shown when the walk
+ * cannot run: no JS, or prefers-reduced-motion. A real, deliberate version of
+ * the site, not a degraded fallback: the same spreads in the same order, one
+ * under the other, with every element simply present and nothing animating.
+ * The scene illustration sits between the heading and the body, as on a
+ * phone. The character sits still.
+ */
+import Character from "./Character.astro";
+import ContactForm from "./ContactForm.astro";
+import SceneArt from "./SceneArt.astro";
+import StopCta from "./StopCta.astro";
+import { stations } from "../data/stations";
+import { testimonials } from "../data/testimonials";
+---
+
+<div class="static-landing">
+  <header class="sl-hero">
+    <h1 class="sl-hero-line">He’s been designing software for about ten years.<br />This is roughly how it went.</h1>
+    <div class="sl-char" aria-hidden="true"><Character mode="svg" /></div>
+    <p class="label sl-persona"><span class="sl-name">AMMAR</span><br />SENIOR PRODUCT DESIGNER<br />DOING DESIGN SYSTEM<br />AND ILLUSTRATION<br />LIVED IN VILNIUS</p>
+  </header>
+
+  {
+    stations.map((s) => (
+      <section class="sl-section" id={`section-${s.id}`} aria-label={s.heading}>
+        <h2 class="sl-heading">{s.heading}</h2>
+        <SceneArt id={s.id} class="sl-art" />
+        {s.kind === "bench" ? (
+          <div class="sl-quotes">
+            {testimonials.map((t) => (
+              <figure class="sl-quote">
+                <blockquote class="sl-quote-text">{t.quote}</blockquote>
+                <figcaption class="label sl-quote-by">
+                  {t.name} · {t.role}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        ) : (
+          <p class="sl-body">{s.body}</p>
+        )}
+        {s.cta && <StopCta ctas={s.cta} class="sl-cta" />}
+        {s.kind === "door" && <ContactForm />}
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .static-landing {
+    display: block;
+    --sl-margin: clamp(1.5rem, 7vw, 7.5rem);
+  }
+  html.js .static-landing {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html.js .static-landing {
+      display: block;
+    }
+  }
+
+  .sl-hero {
+    padding: 18vh var(--sl-margin) 10vh;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .sl-persona {
+    line-height: 1.7;
+    color: var(--color-graphite);
+    margin: 0;
+  }
+  .sl-name {
+    color: var(--color-ink);
+  }
+  /* Comic CAT: the hero statement. */
+  .sl-hero-line {
+    font-family: var(--font-comic-cat);
+    font-weight: 400;
+    font-size: var(--text-hero);
+    line-height: 1.15;
+    letter-spacing: var(--text-hero--letter-spacing);
+    text-wrap: balance;
+    max-width: 750px;
+    margin: 0;
+  }
+  .sl-char {
+    margin-top: 2rem;
+    height: 40vh;
+    aspect-ratio: 120 / 192;
+  }
+
+  /* One spread per stop: heading, illustration, body, call to action. */
+  .sl-section {
+    padding: 6rem var(--sl-margin);
+    border-top: var(--stroke-illustration) solid var(--color-hairline);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+  .sl-heading {
+    margin: 0;
+    font-family: var(--font-comic-cat);
+    font-weight: 400;
+    font-size: var(--text-stop-heading);
+    line-height: var(--text-stop-heading--line-height);
+    letter-spacing: var(--text-stop-heading--letter-spacing);
+    text-wrap: balance;
+    max-width: 22ch;
+  }
+  .sl-section :global(.sl-art) {
+    width: min(100%, 36rem);
+    aspect-ratio: 3 / 2;
+  }
+  .static-landing .sl-section :global(.scene-img) {
+    opacity: 1; /* present, not animated */
+  }
+  .sl-body {
+    margin: 0;
+    max-width: 52ch;
+    font-size: var(--text-stop-body);
+    line-height: var(--text-stop-body--line-height);
+  }
+  .static-landing .sl-section :global(.sp-cta) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sl-quotes {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    max-width: 52ch;
+  }
+  .sl-quote {
+    margin: 0;
+  }
+  .sl-quote-text {
+    margin: 0;
+    font-size: var(--text-stop-body);
+    line-height: var(--text-stop-body--line-height);
+    color: var(--color-ink);
+  }
+  .sl-quote-by {
+    display: block;
+    margin-top: 0.75rem;
+    color: var(--color-graphite);
+  }
+</style>

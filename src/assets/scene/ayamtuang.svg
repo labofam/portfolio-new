@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none" stroke="#17171a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <style>path,circle{vector-effect:non-scaling-stroke}</style>
+  <!-- Placeholder: a delivery cart. -->
+  <circle cx="230" cy="300" r="34"/><circle cx="230" cy="300" r="6"/>
+  <circle cx="420" cy="300" r="34"/><circle cx="420" cy="300" r="6"/>
+  <path d="M170 232 H470 V280 H170 Z M170 232 L196 176 H444 L470 232"/>
+  <path d="M218 176 V150 H402 V176 M250 150 V232 M390 232 V176"/>
+  <path d="M470 256 H520 L546 232 M120 256 H170 M120 256 L100 224"/>
+  <path d="M282 196 H358 V222 H282 Z"/>
+</svg>

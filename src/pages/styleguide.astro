@@ -1,0 +1,494 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+/**
+ * /styleguide — the system, rendered (build order §11, step 5).
+ * Built first and kept. Every token and component state lives here;
+ * when a page is added later it inherits from this, unmodified.
+ * If a value is needed that is not on this page, it goes into
+ * global.css first, then here, then into the page.
+ *
+ * Specimen strings below are illustrative labels for a dev tool, not
+ * site copy. Site copy is committed in COPY.md and used verbatim.
+ * Voice rule honoured here too: no em dashes anywhere.
+ */
+
+const colors = [
+  { name: "porcelain", hex: "#F2F0EB", use: "Page ground", light: true },
+  { name: "ink", hex: "#17171A", use: "Text and line illustration", light: false },
+  { name: "graphite", hex: "#6C6C71", use: "Secondary text, mono labels, inactive states", light: false },
+  { name: "vermilion", hex: "#C04223", use: "The one live element, one per viewport", light: false },
+  { name: "hairline", hex: "#DDDAD3", use: "Rules, card edges, dividers", light: true },
+];
+
+const type = [
+  { cls: "text-display", name: "display", spec: "Switzer 500 · clamp(2.5rem, 8vw, 6rem) · -0.03em", sample: "The hand" },
+  { cls: "text-h1", name: "h1", spec: "Switzer 500 · clamp(2rem, 5vw, 3.5rem) · -0.02em", sample: "Page title" },
+  { cls: "text-h2", name: "h2", spec: "Switzer 500 · clamp(1.5rem, 3vw, 2.25rem) · -0.01em", sample: "Section head" },
+  { cls: "text-body-lg", name: "body-lg", spec: "Switzer 400 · clamp(1.125rem, 2vw, 1.375rem)", sample: "Lead paragraph. Larger than body, for the sentence that carries weight before the body text begins." },
+  { cls: "text-body", name: "body", spec: "Switzer 400 · 1rem · line-height 1.6", sample: "Everything else. Body copy measures at sixty-five characters so the line never runs too long to track back to." },
+];
+
+// 8px rhythm on a 4px base (§4.3). The whole vocabulary.
+const spacing = [
+  { step: "1", px: 4 }, { step: "2", px: 8 }, { step: "4", px: 16 },
+  { step: "6", px: 24 }, { step: "8", px: 32 }, { step: "12", px: 48 },
+  { step: "16", px: 64 }, { step: "24", px: 96 }, { step: "32", px: 128 },
+  { step: "48", px: 192 },
+];
+
+const breakpoints = [
+  { name: "sm", px: 640, note: "large phone" },
+  { name: "md", px: 768, note: "tablet" },
+  { name: "lg", px: 1024, note: "character mechanic switches to desktop behaviour" },
+  { name: "xl", px: 1280, note: "desktop" },
+];
+---
+
+<Layout title="Styleguide · Ammar" showNav={false}>
+  <main class="wrap sg">
+    <header class="sg-head">
+      <p class="label">Design System</p>
+      <h1 class="text-display">Styleguide</h1>
+      <p class="text-body-lg lead">
+        The reusable foundation. Every component is built from these
+        tokens only. No arbitrary values in markup. If a value is
+        missing, add it to the system first.
+      </p>
+    </header>
+
+    <!-- ── COLOUR ─────────────────────────────────────────── -->
+    <section class="sg-section">
+      <p class="label sg-eyebrow">01 · Colour</p>
+      <div class="swatches">
+        {
+          colors.map((c) => (
+            <div class="swatch">
+              <div
+                class="chip"
+                style={`background:${c.hex};${c.light ? "box-shadow: inset 0 0 0 1px var(--color-hairline);" : ""}`}
+              />
+              <p class="label swatch-name">{c.name}</p>
+              <p class="label swatch-hex">{c.hex}</p>
+              <p class="text-body swatch-use">{c.use}</p>
+            </div>
+          ))
+        }
+      </div>
+      <p class="text-body rule-note">
+        <strong>The hard rule:</strong> one vermilion element per viewport.
+        It marks what is live: the active nav item, the station reached, the
+        submit button. Never two at once.
+      </p>
+    </section>
+
+    <!-- ── TYPE ───────────────────────────────────────────── -->
+    <section class="sg-section">
+      <p class="label sg-eyebrow">02 · Type</p>
+      {
+        type.map((t) => (
+          <div class="type-row">
+            <div class="type-meta">
+              <p class="label">{t.name}</p>
+              <p class="label type-spec">{t.spec}</p>
+            </div>
+            <p class={`${t.cls} type-sample`}>{t.sample}</p>
+          </div>
+        ))
+      }
+    </section>
+
+    <!-- ── THE LABEL RULE ─────────────────────────────────── -->
+    <section class="sg-section">
+      <p class="label sg-eyebrow">03 · The label</p>
+      <p class="text-body rule-note">
+        The single most identity-carrying rule in the system. Every label,
+        button, caption, metadata line and nav item: Martian Mono, uppercase,
+        0.08em tracking, 11px. There are no mixed-case labels anywhere.
+      </p>
+      <div class="label-demos">
+        <span class="label">Work</span>
+        <span class="label">Contact</span>
+        <span class="label">Juvare · Emergency Response · 2024</span>
+        <span class="label" style="color:var(--color-graphite)">Inactive</span>
+        <span class="label" style="color:var(--color-vermilion)">Live</span>
+      </div>
+    </section>
+
+    <!-- ── SPACING ────────────────────────────────────────── -->
+    <section class="sg-section">
+      <p class="label sg-eyebrow">04 · Spacing</p>
+      <p class="text-body rule-note">8px rhythm on a 4px base. Ten steps. Nothing outside them.</p>
+      <div class="spacing-scale">
+        {
+          spacing.map((s) => (
+            <div class="spacing-row">
+              <p class="label spacing-label">{s.step}</p>
+              <div class="spacing-bar" style={`width:${s.px}px`} />
+              <p class="label spacing-px">{s.px}px</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- ── LAYOUT ─────────────────────────────────────────── -->
+    <section class="sg-section">
+      <p class="label sg-eyebrow">05 · Layout &amp; measure</p>
+      <p class="text-body rule-note">
+        12 cols desktop, 4 mobile. Max 1440px. Gutters 24px rising to 48px.
+        Body measures at 65ch.
+      </p>
+      <div class="measure-demo">
+        <p class="text-body measure">
+          This paragraph is capped at the measure token (65ch). Beyond roughly
+          this width the eye loses the return sweep to the next line, so body
+          text never exceeds it regardless of how wide the viewport grows.
+        </p>
+      </div>
+    </section>
+
+    <!-- ── COMPONENTS ─────────────────────────────────────── -->
+    <section class="sg-section">
+      <p class="label sg-eyebrow">06 · Components</p>
+
+      <div class="comp-grid">
+        <!-- Buttons -->
+        <div class="comp">
+          <p class="label comp-title">Button · primary (the live element)</p>
+          <button class="btn btn-primary" type="button">Download CV</button>
+        </div>
+        <div class="comp">
+          <p class="label comp-title">Button · secondary</p>
+          <button class="btn btn-secondary" type="button">View work</button>
+        </div>
+
+        <!-- Nav link states -->
+        <div class="comp">
+          <p class="label comp-title">Nav link states</p>
+          <div class="nav-states">
+            <span class="label nav-demo">Default</span>
+            <span class="label nav-demo is-hover">Hover</span>
+            <span class="label nav-demo is-current">Current</span>
+          </div>
+        </div>
+
+        <!-- Card / hairline separation -->
+        <div class="comp">
+          <p class="label comp-title">Card · hairline separation (no shadow)</p>
+          <div class="card">
+            <p class="label" style="color:var(--color-graphite)">Shot</p>
+            <p class="text-h2" style="margin:.5rem 0 0">Title, plain</p>
+          </div>
+        </div>
+
+        <!-- Input -->
+        <div class="comp">
+          <p class="label comp-title">Text field</p>
+          <label class="field">
+            <span class="label field-label">Name</span>
+            <input class="input" type="text" placeholder="Your name" />
+          </label>
+        </div>
+
+        <!-- Geometric line object -->
+        <div class="comp">
+          <p class="label comp-title">Line object · ink · 1.5px · geometric</p>
+          <svg class="line-obj" viewBox="0 0 120 80" fill="none" aria-hidden="true">
+            <rect x="12" y="20" width="96" height="48" />
+            <line x1="12" y1="34" x2="108" y2="34" />
+            <circle cx="24" cy="27" r="2.5" />
+            <line x1="60" y1="68" x2="60" y2="80" />
+            <line x1="40" y1="80" x2="80" y2="80" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── BREAKPOINTS ────────────────────────────────────── -->
+    <section class="sg-section">
+      <p class="label sg-eyebrow">07 · Breakpoints</p>
+      <div class="bp-list">
+        {
+          breakpoints.map((b) => (
+            <div class="bp-row">
+              <p class="label bp-name">{b.name}</p>
+              <p class="label bp-px">{b.px}</p>
+              <p class="text-body bp-note">{b.note}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- ── ILLUSTRATION ───────────────────────────────────── -->
+    <section class="sg-section sg-last">
+      <p class="label sg-eyebrow">08 · Illustration</p>
+      <p class="text-body rule-note">
+        Everything except the character is geometric vector line: ink, a single
+        1.5px stroke, no fills, no texture. The character is the only hand-drawn
+        and only polychrome object. The world is the machine; he is the hand.
+      </p>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .sg {
+    padding-block: 6rem 8rem;
+  }
+  .sg-head {
+    padding-bottom: 4rem;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+  .sg-head .label {
+    color: var(--color-graphite);
+    margin-bottom: 1rem;
+  }
+  .sg-head .lead {
+    max-width: var(--container-measure);
+    color: var(--color-graphite);
+    margin-top: 1.5rem;
+  }
+  .sg-section {
+    padding-block: 4rem;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+  .sg-last {
+    border-bottom: 0;
+  }
+  .sg-eyebrow {
+    color: var(--color-vermilion);
+    margin-bottom: 2rem;
+  }
+  .rule-note {
+    max-width: var(--container-measure);
+    color: var(--color-graphite);
+    margin: 0 0 2rem;
+  }
+  .rule-note strong {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  /* Colour */
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .chip {
+    aspect-ratio: 3 / 2;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+  }
+  .swatch-name {
+    color: var(--color-ink);
+  }
+  .swatch-hex {
+    color: var(--color-graphite);
+    margin-top: 0.25rem;
+  }
+  .swatch-use {
+    color: var(--color-graphite);
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+
+  /* Type */
+  .type-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--color-hairline);
+  }
+  .type-row:first-of-type {
+    border-top: 0;
+  }
+  .type-meta {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+  }
+  .type-meta .label {
+    color: var(--color-ink);
+  }
+  .type-spec {
+    color: var(--color-graphite);
+  }
+  .type-sample {
+    margin: 0;
+    max-width: var(--container-measure);
+  }
+  @media (width >= 64rem) {
+    .type-row {
+      grid-template-columns: 240px 1fr;
+      align-items: baseline;
+      gap: 2rem;
+    }
+    .type-meta {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+  }
+
+  /* Label demos */
+  .label-demos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 2rem;
+    align-items: center;
+  }
+
+  /* Spacing */
+  .spacing-scale {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .spacing-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .spacing-label {
+    color: var(--color-ink);
+    width: 2rem;
+  }
+  .spacing-bar {
+    height: 16px;
+    background: var(--color-vermilion);
+    border-radius: 1px;
+  }
+  .spacing-px {
+    color: var(--color-graphite);
+  }
+
+  /* Measure */
+  .measure {
+    max-width: var(--container-measure);
+  }
+  .measure-demo {
+    padding: 2rem;
+    border: 1px solid var(--color-hairline);
+    border-radius: 2px;
+  }
+
+  /* Components */
+  .comp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 2.5rem;
+  }
+  .comp-title {
+    color: var(--color-graphite);
+    margin-bottom: 1rem;
+  }
+  .btn {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.875rem 1.5rem;
+    border-radius: 2px;
+    cursor: pointer;
+    min-height: 44px;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+  }
+  .btn-primary {
+    background: var(--color-vermilion);
+    color: var(--color-porcelain);
+  }
+  .btn-primary:hover {
+    background: var(--color-ink);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+  .btn-secondary:hover {
+    background: var(--color-ink);
+    color: var(--color-porcelain);
+  }
+  .nav-states {
+    display: flex;
+    gap: 1.5rem;
+  }
+  .nav-demo {
+    color: var(--color-graphite);
+  }
+  .nav-demo.is-hover {
+    color: var(--color-ink);
+  }
+  .nav-demo.is-current {
+    color: var(--color-vermilion);
+  }
+  .card {
+    padding: 1.5rem;
+    border: 1px solid var(--color-hairline);
+    border-radius: 2px;
+  }
+  .field {
+    display: block;
+  }
+  .field-label {
+    display: block;
+    color: var(--color-graphite);
+    margin-bottom: 0.5rem;
+  }
+  .input {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-hairline);
+    padding: 0.625rem 0;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    color: var(--color-ink);
+  }
+  .input::placeholder {
+    color: var(--color-graphite);
+  }
+  .input:focus {
+    outline: 0;
+    border-bottom-color: var(--color-vermilion);
+  }
+  .line-obj {
+    width: 120px;
+    height: 80px;
+    stroke: var(--color-ink);
+    stroke-width: 1.5;
+  }
+
+  /* Breakpoints */
+  .bp-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .bp-row {
+    display: grid;
+    grid-template-columns: 4rem 5rem 1fr;
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 1rem;
+    border-top: 1px solid var(--color-hairline);
+  }
+  .bp-row:first-child {
+    border-top: 0;
+  }
+  .bp-name {
+    color: var(--color-ink);
+  }
+  .bp-px {
+    color: var(--color-graphite);
+  }
+  .bp-note {
+    color: var(--color-graphite);
+    font-size: 0.8125rem;
+  }
+</style>

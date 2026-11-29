@@ -1,0 +1,305 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Character from "../components/Character.astro";
+import Station from "../components/Station.astro";
+import StationPanel from "../components/StationPanel.astro";
+import Bench from "../components/Bench.astro";
+import ContactOverlay from "../components/ContactOverlay.astro";
+import WorkModal from "../components/WorkModal.astro";
+import Loader from "../components/Loader.astro";
+import StaticLanding from "../components/StaticLanding.astro";
+import { stations, stationX, STATION_TAIL } from "../data/stations";
+import { CHARACTER_RENDERER } from "../scripts/anim/config";
+
+// THE WALK. The character runs the ground line past the stops and poses when
+// he stops. Three layers move against scroll (docs/picture-book.md §8): the
+// scene illustration far away (0.3x), the ground line and objects at the
+// world's speed (1x), and the character, who holds his place. The reached
+// stop plays as a spread: heading, illustration, body, call to action.
+const num = (i: number) => String(i + 1).padStart(2, "0");
+const lastX = stationX(stations.length - 1);
+const scopeHeight = lastX + STATION_TAIL;
+const firstWorkX = stationX(0);
+const doorIndex = stations.findIndex((s) => s.kind === "door");
+const SKIP_OFFSET = 350;
+---
+
+<Layout title="Ammar · Senior Product Designer">
+  <Loader />
+  <main class="stage-scope" style={`height:${scopeHeight}px`}>
+    {/* Skip-affordance anchors (§9): work without JS. */}
+    <span id="work" class="skip-anchor" style={`top:${Math.max(0, firstWorkX - SKIP_OFFSET)}px`}></span>
+    <span id="contact" class="skip-anchor" style={`top:${Math.max(0, lastX - SKIP_OFFSET)}px`}></span>
+
+    <div class="stage">
+      {/* Ground line: stage-level and unbroken, so every object and the character
+          stand on one line (docs/chronological-brief.md §8). */}
+      <div class="ground-line" aria-hidden="true"></div>
+
+      {/* World: translates past the fixed character. Station scenes live here. */}
+      <div class="world" data-world>
+        {stations.map((s, i) => <Station station={s} x={stationX(i)} />)}
+      </div>
+
+      {/* The reached stop's spread (heading and body left, illustration right). */}
+      <div class="station-panels">
+        {stations.map((s) => (s.kind === "bench" ? null : <StationPanel station={s} />))}
+      </div>
+
+      {/* Bench: heading left, testimonials cycle one at a time on the right. */}
+      <Bench />
+
+      {/* Character holds a fixed horizontal position (§2 camera-follow). */}
+      <div class="character">
+        <Character surface={CHARACTER_RENDERER === "sprite" ? "sprite" : "svg"} />
+      </div>
+
+      {/* The cover: the title alone, and the details set beside the character as
+          his persona, the way a picture book keeps them off the title page.
+          Its lines leave one by one as the walk begins. */}
+      <div class="hero-copy" data-hero>
+        <h1 class="hero-line" data-lines>He’s been designing software for about ten years.<br />This is roughly how it went.</h1>
+        <div class="hero-persona">
+          <p class="label hero-name" data-lines>AMMAR</p>
+          <p class="label hero-role" data-lines>SENIOR PRODUCT DESIGNER<br />DOING DESIGN SYSTEM<br />AND ILLUSTRATION<br />LIVED IN VILNIUS</p>
+        </div>
+      </div>
+
+    </div>
+
+    {/* One shared full-screen contact modal, opened by the Door CTA and
+        the nav's Contact. Outside the stage so it covers the viewport. */}
+    {doorIndex >= 0 && <ContactOverlay />}
+  </main>
+
+  {/* Conventional vertical version for no-JS and reduced-motion (§9). */}
+  <StaticLanding />
+
+  {/* The work modal, outside the walk so it works in the static version too. */}
+  <WorkModal />
+</Layout>
+
+<script>
+  import { createScrollController } from "../scripts/scroll-controller";
+  import { createEngine } from "../scripts/anim/engine";
+  import { initSequences } from "../scripts/sequence";
+  import { initKeyboardRun } from "../scripts/keyboard";
+  import { initStations } from "../scripts/stations";
+  import { initSpreads } from "../scripts/spreads";
+  import { initWork } from "../scripts/work";
+  import { initContact } from "../scripts/contact";
+  
+  const root = document.querySelector("[data-character]");
+  const world = document.querySelector("[data-world]");
+  const hero = document.querySelector("[data-hero]");
+  const charBox = document.querySelector(".character");
+
+  if (root && world) {
+    const ui = initStations();
+    initWork();
+    initContact();
+    initSequences();
+    initSpreads();
+    initKeyboardRun();
+
+    // Scope to the world: thumbnails also carry data-station (for their
+    // click handler), so query only the scene elements inside the world.
+    const stationRefs = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-world] [data-station]"),
+    ).map((el) => ({
+      id: el.dataset.station ?? "",
+      x: el.offsetLeft,
+      el,
+      before: Number(el.dataset.zoneBefore),
+      after: Number(el.dataset.zoneAfter),
+    }));
+
+    // The scroll controller keeps the world job: camera-follow, hero +
+    // object fades, and which station is reached. It no longer draws the
+    // character (onFrame is a no-op) — the animation engine does that now.
+    let activeStation: string | null = null;
+    createScrollController({
+      worldEl: world as HTMLElement,
+      // The hero's lines leave one by one, driven by spreads.ts, not by a
+      // single fade here.
+      heroEl: null,
+      charEl: charBox,
+      stations: stationRefs,
+      onActiveStation: (id) => {
+        activeStation = id;
+        ui.setActive(id);
+      },
+      onFrame: () => {},
+    });
+
+    // The animation engine reads scroll itself (gait from velocity) and
+    // strikes the reached station's pose when stopped there.
+    const engine = createEngine({
+      root,
+      getSection: () => activeStation,
+    });
+
+    // Hero intro once per session, but not under reduced motion.
+    try {
+      if (!engine.reduced && !sessionStorage.getItem("char-intro")) {
+        engine.sm.playIntro(performance.now());
+        sessionStorage.setItem("char-intro", "1");
+      }
+    } catch {
+      /* sessionStorage can throw in private mode; the intro is optional. */
+    }
+
+    if (import.meta.env.DEV) (window as any).__engine = engine;
+  }
+</script>
+
+<style>
+  .stage-scope {
+    position: relative;
+  }
+  /* The walk runs only with JS and motion allowed; otherwise the
+     conventional vertical version (StaticLanding) takes over. */
+  html:not(.js) .stage-scope {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stage-scope {
+      display: none;
+    }
+  }
+  .skip-anchor {
+    position: absolute;
+    left: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    /* Phone: the ground line is mid-screen so the scene (the illustration, the
+       objects and the character) is one group, with the heading above it and
+       the body and button below it. */
+    --ground-y: 60%;
+    --char-left: 25%; /* phone */
+    --char-h: 32vh;
+    --feet-drop: 0.013; /* the drawn frames; the wireframe fallback overrides it below */
+    /* The spread's outer margin and where it starts (docs/picture-book.md §7:
+       generous margins, wider than the old grid). */
+    --spread-margin: 1.5rem;
+    --spread-top: 6rem; /* room to breathe under the nav: the scene sits nearer the middle */
+    --hero-top: 4.5rem; /* the cover's title stays high: it stacks above his head */
+  }
+  @media (width >= 64rem) {
+    .stage {
+      --char-left: 33%; /* desktop: about a third in */
+      --char-h: 46vh;
+      --ground-y: 86%;
+      --spread-margin: clamp(3rem, 7vw, 7.5rem);
+      --spread-top: 9vh;
+      --hero-top: 9vh;
+    }
+  }
+
+  /* Centred on --ground-y so objects' bottom strokes and his soles meet it. */
+  .ground-line {
+    z-index: 2; /* above the background illustration, below the objects */
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--ground-y);
+    height: 0;
+    border-top: var(--stroke-illustration) solid var(--color-ink);
+    transform: translateY(-50%);
+  }
+
+  .world {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    will-change: transform;
+  }
+
+  /* Panels sit above the world, below the character — thumbnails live in
+     the right half, so nothing stacks over him. */
+  .station-panels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .character {
+    position: absolute;
+    left: var(--char-left);
+    top: var(--ground-y);
+    height: var(--char-h);
+    aspect-ratio: 120 / 192;
+    /* His soles, not the bottom of the frame, rest on the ground line. In the
+       drawn frames the soles are at y = 945 of 960, and the figure is drawn at
+       5/6 of this box's height (the frame is 3:4, the box is narrower), so the
+       gap to close is 15/960 x 5/6 = 1.3% of the box. */
+    transform: translate(-50%, calc(-100% + var(--char-h) * var(--feet-drop)));
+    z-index: 40;
+    /* Decorative: never intercepts pointer events, and never dims (§ his
+       pose stays visible at full opacity). Modals sit above him on z. */
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  /* The SVG wireframe (CHARACTER_RENDERER = "svg") has its feet at 191 of 192
+     in a box of its own proportions: 0.5% of the box, not 1.3%. */
+  .character:has([data-mode="svg"]) {
+    --feet-drop: 0.005;
+  }
+
+  /* The cover. The title is the only thing up top; the details sit bottom
+     right, below the ground line, so the eye reads wordmark (top left), nav
+     (top right), title, then the details (bottom right). */
+  .hero-copy {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+  }
+  /* Comic CAT: a title. One weight, set in capitals, with the
+     tracking opened. Manual line break in the markup; the measure is capped at
+     750px so it never runs long, and below that each sentence wraps. */
+  .hero-line {
+    position: absolute;
+    left: var(--spread-margin);
+    right: var(--spread-margin);
+    top: var(--hero-top);
+    max-width: 750px;
+    font-family: var(--font-comic-cat);
+    font-weight: 400;
+    font-size: var(--text-hero);
+    line-height: 1.15;
+    letter-spacing: var(--text-hero--letter-spacing);
+    text-wrap: balance;
+    margin: 0;
+  }
+  /* His persona: a name tag beside the running character, at about chest
+     height, on the ground he stands on. It is set from his position, so it
+     follows the character at any size. */
+  .hero-persona {
+    position: absolute;
+    left: calc(var(--char-left) + var(--char-h) * 0.25);
+    top: calc(var(--ground-y) - var(--char-h) * 0.45);
+    transform: translateY(-50%);
+    width: max-content;
+  }
+  .hero-name,
+  .hero-role {
+    line-height: 1.7;
+  }
+  .hero-name {
+    margin: 0;
+    color: var(--color-ink);
+  }
+  .hero-role {
+    margin: 0;
+    color: var(--color-graphite);
+  }
+</style>

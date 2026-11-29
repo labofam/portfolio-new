@@ -1,0 +1,105 @@
+---
+/**
+ * The contact form, as one shared full-screen modal. Every "Contact"
+ * trigger on the site opens this same component with the same interaction
+ * (initContact wires [data-open="door"] and the Close/Escape/backdrop
+ * dismiss). Rendered once per page; opened in place so navigation never
+ * leaves the page.
+ *
+ * The CV lives on the Door panel, not here — this is only the form.
+ */
+import ContactForm from "./ContactForm.astro";
+---
+
+<div class="overlay" data-overlay="door" role="dialog" aria-modal="true" aria-label="Contact" hidden>
+  <div class="ov-backdrop" data-close></div>
+
+  <section class="ov-sheet">
+    <header class="ov-head wrap">
+      <h2 class="title ov-title">Contact</h2>
+      <button class="label ov-close" type="button" data-close aria-label="Close">Close</button>
+    </header>
+
+    <div class="ov-body wrap">
+      <ContactForm />
+    </div>
+  </section>
+</div>
+
+<style>
+  /* Full screen, fixed to the viewport, the same on every page. */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100; /* above the fixed nav (z-50) and the character */
+  }
+  .ov-backdrop {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--color-porcelain) 82%, transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .ov-sheet {
+    position: fixed;
+    inset: 0;
+    background: var(--color-porcelain);
+    display: flex;
+    flex-direction: column;
+    transform: translateY(100%);
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .overlay.is-open .ov-backdrop {
+    opacity: 1;
+  }
+  .overlay.is-open .ov-sheet {
+    transform: translateY(0);
+  }
+
+  .ov-head {
+    flex: none;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 2rem 1.5rem;
+    border-bottom: var(--stroke-illustration) solid var(--color-hairline);
+  }
+  @media (width >= 64rem) {
+    .ov-head {
+      padding-block: 3rem 2rem;
+    }
+  }
+  .ov-title {
+    margin: 0;
+  }
+  .ov-close {
+    flex: none;
+    color: var(--color-graphite);
+    background: none;
+    border: 0;
+    padding: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  .ov-close:hover,
+  .ov-close:focus-visible {
+    color: var(--color-vermilion);
+    outline: none;
+  }
+
+  .ov-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding-block: 2.5rem 3rem;
+  }
+  @media (width >= 64rem) {
+    .ov-body {
+      padding-block: 4rem 4rem;
+    }
+  }
+</style>

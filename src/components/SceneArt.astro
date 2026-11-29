@@ -1,0 +1,52 @@
+---
+/**
+ * A stop's scene illustration (docs/picture-book.md §6): the FAR layer.
+ * A plain <img>, never Astro's <Image>, so an SVG's own animation survives.
+ * No opacity, filter or overlay is ever applied to the artwork itself; the
+ * only thing that changes is its arrival (opacity + a few px of rise,
+ * scripts/spreads.ts) and, on the walk, its slow horizontal drift.
+ *
+ * `data-drift` is the wrapper the parallax moves (transform: translateX);
+ * `data-a="art"` is the picture the arrival animates, so the two never fight
+ * over one transform. A stop with no file in src/assets/scene/ renders
+ * nothing at all.
+ */
+import { sceneUrl } from "../lib/scene";
+interface Props {
+  id: string;
+  class?: string;
+}
+const { id, class: cls } = Astro.props;
+const url = sceneUrl(id);
+---
+
+{
+  url && (
+    <div class:list={["scene-art", cls]} data-drift>
+      <img class="scene-img" data-a="art" src={url} alt="" aria-hidden="true" decoding="async" draggable="false" />
+    </div>
+  )
+}
+
+<style>
+  /* The wrapper takes its grid cell; the picture fills it and is contained,
+     so the artwork keeps its own proportions at any size and nothing can
+     spill into the text. */
+  .scene-art {
+    position: relative;
+    z-index: 1; /* background: behind the ground line (2), the objects (3), the text (4) */
+    min-height: 0;
+    min-width: 0;
+    will-change: transform;
+  }
+  .scene-img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+    opacity: 0; /* arrives by scroll distance (scripts/spreads.ts) */
+  }
+</style>

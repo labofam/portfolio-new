@@ -1,0 +1,259 @@
+---
+/**
+ * Contact form. Source of truth: docs/contact-form.md. Five things and
+ * nothing else: topic chips (optional, never required, no default), name and
+ * email (required), a message (optional) and the honeypot.
+ *
+ * The audience is mostly recruiters and hiring managers, who have no budget or
+ * timeline to give, so those fields are gone for good. Budget is asked in
+ * Ammar's first reply, in conversation, not in a dropdown.
+ *
+ * The chips are real radio inputs in a fieldset with a legend, so the selected
+ * one is announced and the group works from the keyboard. Submission POSTs to
+ * /api/contact (a Vercel function that sends through Resend); the success
+ * state shows only on a real 200.
+ */
+const topics = ["Hiring", "Project", "Something else"];
+---
+
+<form class="cf" data-contact-form novalidate>
+  <h2 class="title cf-head">Here’s where to start.</h2>
+
+  <fieldset class="cf-topic">
+    <legend class="label field-label">WHAT’S THIS ABOUT</legend>
+    <div class="cf-chips">
+      {
+        topics.map((t) => (
+          <label class="chip">
+            <input class="chip-input" type="radio" name="topic" value={t} />
+            <span class="chip-face label">{t}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <div class="cf-fields">
+    <label class="field">
+      <span class="label field-label">Name</span>
+      <input class="input" type="text" name="name" required autocomplete="name" />
+    </label>
+
+    <label class="field">
+      <span class="label field-label">Email</span>
+      <input class="input" type="email" name="email" required autocomplete="email" />
+    </label>
+
+    <label class="field field-wide">
+      <span class="label field-label">Message</span>
+      <textarea class="input" name="message" rows="3" placeholder="A sentence or two is enough."></textarea>
+    </label>
+  </div>
+
+  {/* Honeypot: hidden from people, tempting to bots. Never filled -> send. */}
+  <input class="cf-hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+  <button class="cf-submit label" type="submit">Send</button>
+
+  {/* Plain, selectable text: not a link and not mailto:. */}
+  <p class="cf-direct">Or email me directly: irfan.amar17@gmail.com</p>
+
+  <p class="cf-state cf-success" role="status" hidden>Got it. I will reply within two working days.</p>
+  <p class="cf-state cf-error" role="alert" hidden>
+    That did not send. Email me at irfan.amar17@gmail.com
+  </p>
+</form>
+
+<script>
+  // POST to the Vercel function; success state shows ONLY on a real 200.
+  // The form can appear more than once (walk overlay + static version),
+  // so bind every instance.
+  document.querySelectorAll<HTMLFormElement>("[data-contact-form]").forEach((form) => {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+    const errEl = form.querySelector(".cf-error");
+    const okEl = form.querySelector(".cf-success");
+    if (!form.checkValidity()) {
+      // Only Name and Email are required: show the browser's own prompt for the one that is missing.
+      form.reportValidity();
+      return;
+    }
+    const data = Object.fromEntries(new FormData(form).entries());
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (res.ok) {
+        errEl?.toggleAttribute("hidden", true);
+        okEl?.toggleAttribute("hidden", false);
+        form
+          .querySelectorAll<HTMLElement>(".cf-topic, .cf-fields, .cf-submit, .cf-direct")
+          .forEach((el) => (el.hidden = true));
+      } else {
+        errEl?.toggleAttribute("hidden", false);
+      }
+    } catch {
+      errEl?.toggleAttribute("hidden", false);
+    }
+    });
+  });
+</script>
+
+<style>
+  .cf {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    max-width: 44rem;
+  }
+  .cf-head {
+    margin: 0;
+  }
+  /* Topic chips: small pills in one row, full width. The radio is visually
+     hidden but still focusable and announced; the label is the pill. */
+  .cf-topic {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .cf-topic legend {
+    padding: 0;
+    margin-bottom: 0.75rem;
+  }
+  .cf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chip {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+  }
+  .chip-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .chip-face {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: var(--stroke-illustration) solid var(--color-hairline);
+    border-radius: 999px;
+    color: var(--color-graphite);
+    transition:
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .chip-input:checked + .chip-face {
+    border-color: var(--color-vermilion);
+    color: var(--color-ink);
+  }
+  .chip-input:focus-visible + .chip-face {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .chip-input:not(:checked):hover + .chip-face {
+      border-color: var(--color-graphite);
+    }
+  }
+
+  .cf-fields {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  @media (width >= 40rem) {
+    .cf-fields {
+      grid-template-columns: 1fr 1fr;
+    }
+    .field-wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .field-label {
+    color: var(--color-graphite);
+  }
+  .input {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: var(--stroke-illustration) solid var(--color-hairline);
+    padding: 0.625rem 0;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    color: var(--color-ink);
+    border-radius: 0;
+  }
+  textarea.input {
+    resize: vertical;
+    min-height: 3rem;
+  }
+  .input::placeholder {
+    color: var(--color-graphite);
+  }
+  .input:focus {
+    outline: none;
+    border-bottom-color: var(--color-vermilion);
+  }
+
+  .cf-submit {
+    align-self: flex-start;
+    background: var(--color-vermilion);
+    color: var(--color-porcelain);
+    border: 0;
+    border-radius: 2px;
+    padding: 0.875rem 2rem;
+    min-height: 44px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .cf-submit:hover,
+  .cf-submit:focus-visible {
+    background: var(--color-ink);
+    outline: none;
+  }
+
+  .cf-hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .cf-direct {
+    margin: 0;
+    color: var(--color-graphite);
+    user-select: text;
+  }
+  /* After sending: the same body voice as the stops (Switzer, ink), under the
+     same title. */
+  .cf-state {
+    margin: 0;
+    max-width: 52ch;
+    font-size: var(--text-stop-body);
+    line-height: var(--text-stop-body--line-height);
+  }
+  .cf-success {
+    color: var(--color-ink);
+  }
+  .cf-error {
+    color: var(--color-graphite);
+  }
+</style>

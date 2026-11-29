@@ -1,0 +1,286 @@
+---
+/**
+ * Character animation playground (§10). A dev-only surface to exercise the
+ * engine in isolation — simulate scroll velocity and direction, step
+ * through gaits, fire the recovery / intro / secondary routines, and
+ * preview every section pose — before any of it touches the live landing.
+ * Unlisted (no nav link); noindex.
+ */
+import Layout from "../layouts/Layout.astro";
+import Character from "../components/Character.astro";
+import { CHARACTER_RENDERER } from "../scripts/anim/config";
+
+const sections = ["workbench", "desk", "shelf", "trail", "bench", "door"];
+// Hold a preset for a second or two: gait follows momentum, so jog, run
+// and sprint build up the way they do when you keep scrolling.
+const gaitPresets = [
+  { label: "Idle", v: 0 },
+  { label: "Walk", v: 220 },
+  { label: "Jog", v: 720 },
+  { label: "Run", v: 1500 },
+  { label: "Sprint", v: 3000 },
+];
+const routines = ["intro", "recovery", "stretch", "drink", "idle"];
+---
+
+<Layout title="Playground · Character" showNav={false}>
+  <main class="pg">
+    <header class="pg-head">
+      <p class="label pg-kicker">Dev · Character playground</p>
+      <h1 class="pg-title">Runner</h1>
+    </header>
+
+    <section class="pg-stage">
+      <div class="pg-char"><Character surface={CHARACTER_RENDERER === "sprite" ? "sprite" : "svg"} /></div>
+
+      <div class="pg-hud" aria-live="polite">
+        <div><span class="label pg-hud-k">State</span><b data-hud="state">—</b></div>
+        <div><span class="label pg-hud-k">Gait</span><b data-hud="gait">—</b></div>
+        <div><span class="label pg-hud-k">Facing</span><b data-hud="facing">—</b></div>
+        <div><span class="label pg-hud-k">Speed</span><b data-hud="speed">0</b> px/s</div>
+        <div><span class="label pg-hud-k">Momentum</span><b data-hud="drive">0</b> px/s</div>
+        <div><span class="label pg-hud-k">Cadence</span><b data-hud="cadence">0</b> cycles/s</div>
+        <div><span class="label pg-hud-k">Sustained</span><b data-hud="sustain">0</b> s</div>
+      </div>
+    </section>
+
+    <section class="pg-controls">
+      <div class="pg-row">
+        <button class="label btn btn-outline" data-act="playpause" data-state="playing">Pause</button>
+        <button class="label btn btn-outline" data-act="reset">Reset</button>
+      </div>
+
+      <div class="pg-group">
+        <div class="pg-group-head">
+          <span class="label">Simulated scroll velocity</span>
+          <span class="pg-vel"><b data-vel>0</b> px/s</span>
+        </div>
+        <input class="pg-slider" type="range" min="-3200" max="3200" step="20" value="0" data-vel-slider />
+        <div class="pg-row pg-presets">
+          {gaitPresets.map((p) => <button class="label btn btn-outline" data-gait={p.v}>{p.label}</button>)}
+          <button class="label btn btn-outline" data-reverse>Reverse ⇄</button>
+        </div>
+      </div>
+
+      <div class="pg-group">
+        <span class="label pg-group-label">Routines</span>
+        <div class="pg-row">
+          {routines.map((r) => (
+            <button class="label btn btn-outline" data-routine={r}>
+              {r}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="pg-group">
+        <span class="label pg-group-label">Section poses (at rest)</span>
+        <div class="pg-row">
+          {sections.map((s) => (
+            <button class="label btn btn-outline" data-section={s}>
+              {s}
+            </button>
+          ))}
+          <button class="label btn btn-outline" data-section="">Clear</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<script>
+  import { createEngine } from "../scripts/anim/engine";
+
+  const root = document.querySelector("[data-character]");
+  if (root) {
+    let previewSection: string | null = null;
+
+    const hud = {
+      state: document.querySelector("[data-hud=state]"),
+      gait: document.querySelector("[data-hud=gait]"),
+      facing: document.querySelector("[data-hud=facing]"),
+      speed: document.querySelector("[data-hud=speed]"),
+      drive: document.querySelector("[data-hud=drive]"),
+      cadence: document.querySelector("[data-hud=cadence]"),
+      sustain: document.querySelector("[data-hud=sustain]"),
+    };
+    const velOut = document.querySelector("[data-vel]");
+    const slider = document.querySelector("[data-vel-slider]") as HTMLInputElement | null;
+
+    const engine = createEngine({
+      root,
+      respectReducedMotion: false,
+      getSection: () => previewSection,
+      onFrame: (out, dbg) => {
+        if (hud.state) hud.state.textContent = out.state;
+        if (hud.gait) hud.gait.textContent = dbg.gait;
+        if (hud.facing) hud.facing.textContent = out.facing;
+        if (hud.speed) hud.speed.textContent = String(Math.round(dbg.speed));
+        if (hud.drive) hud.drive.textContent = String(Math.round(dbg.drive));
+        if (hud.cadence) hud.cadence.textContent = dbg.cadence.toFixed(2);
+        if (hud.sustain) hud.sustain.textContent = dbg.sustain.toFixed(1);
+      },
+    });
+
+    const now = () => performance.now();
+    const setVel = (v: number) => {
+      engine.setSimulated(v);
+      if (slider) slider.value = String(v);
+      if (velOut) velOut.textContent = String(Math.round(v));
+    };
+    setVel(0);
+
+    // Velocity slider + presets.
+    slider?.addEventListener("input", () => setVel(Number(slider.value)));
+    document.querySelectorAll<HTMLElement>("[data-gait]").forEach((b) =>
+      b.addEventListener("click", () => setVel(Number(b.dataset.gait))),
+    );
+    document.querySelector("[data-reverse]")?.addEventListener("click", () => {
+      setVel(-Number(slider?.value ?? 0));
+    });
+
+    // Routines: drop to rest first so the routine is not immediately
+    // overridden by the "moving" signal, then fire it.
+    document.querySelectorAll<HTMLElement>("[data-routine]").forEach((b) =>
+      b.addEventListener("click", () => {
+        setVel(0);
+        previewSection = null;
+        engine.sm.trigger(b.dataset.routine as any, now());
+      }),
+    );
+
+    // Section poses: rest + set the section so the pose is held.
+    document.querySelectorAll<HTMLElement>("[data-section]").forEach((b) =>
+      b.addEventListener("click", () => {
+        setVel(0);
+        previewSection = b.dataset.section || null;
+        engine.sm.trigger("idle", now());
+      }),
+    );
+
+    // Play / pause + reset.
+    const pp = document.querySelector("[data-act=playpause]") as HTMLElement | null;
+    pp?.addEventListener("click", () => {
+      if (pp.dataset.state === "playing") {
+        engine.pause();
+        pp.dataset.state = "paused";
+        pp.textContent = "Play";
+      } else {
+        engine.resume();
+        pp.dataset.state = "playing";
+        pp.textContent = "Pause";
+      }
+    });
+    document.querySelector("[data-act=reset]")?.addEventListener("click", () => {
+      previewSection = null;
+      setVel(0);
+      engine.sm.reset(now());
+    });
+
+    // Open on the hero intro for a first impression.
+    engine.sm.playIntro(now());
+
+    // Dev handle: lets a harness pump deterministic frames (the live loop
+    // is rAF-paced; this is only for stepping/inspection).
+    (window as any).__engine = engine;
+  }
+</script>
+
+<style>
+  .pg {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: 2rem 1.5rem 4rem;
+    max-width: 60rem;
+    margin-inline: auto;
+  }
+  .pg-kicker {
+    color: var(--color-graphite);
+  }
+  .pg-title {
+    margin: 0.25rem 0 0;
+    font-size: var(--text-h1);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .pg-stage {
+    position: relative;
+    height: 48vh;
+    min-height: 320px;
+    border: var(--stroke-illustration) solid var(--color-hairline);
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--color-porcelain);
+  }
+  .pg-char {
+    position: absolute;
+    left: 33%;
+    top: 82%;
+    height: 46%;
+    aspect-ratio: 120 / 192;
+    transform: translate(-50%, -100%);
+  }
+  .pg-hud {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.8125rem;
+    color: var(--color-graphite);
+  }
+  .pg-hud b {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+  .pg-hud-k {
+    display: inline-block;
+    width: 6rem;
+    color: var(--color-graphite);
+  }
+
+  .pg-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+  .pg-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .pg-group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .pg-group-label {
+    color: var(--color-graphite);
+  }
+  .pg-vel b {
+    font-weight: 500;
+  }
+  .pg-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  /* Compact the shared buttons for the dense control panel. */
+  .pg-controls .btn {
+    min-height: 38px;
+    padding: 0.5rem 0.9rem;
+    text-transform: capitalize;
+  }
+  .pg-presets .btn,
+  .pg-controls .btn.label {
+    letter-spacing: 0.04em;
+  }
+  .pg-slider {
+    width: 100%;
+    accent-color: var(--color-vermilion);
+  }
+</style>

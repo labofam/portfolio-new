@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none" stroke="#17171a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <style>path,circle{vector-effect:non-scaling-stroke}</style>
+  <!-- Placeholder: a row of desks, two occupied. -->
+  <path d="M60 280 H190 M80 280 V340 M170 280 V340 M240 280 H370 M260 280 V340 M350 280 V340 M420 280 H550 M440 280 V340 M530 280 V340"/>
+  <path d="M96 218 H154 V262 H96 Z M125 262 V280 M112 280 H138"/>
+  <path d="M276 218 H334 V262 H276 Z M305 262 V280 M292 280 H318"/>
+  <path d="M436 228 L452 200 H506 L520 228"/>
+</svg>

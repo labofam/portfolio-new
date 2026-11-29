@@ -1,0 +1,54 @@
+---
+/**
+ * A station's OBJECT: the geometric object standing on the ground line, in the
+ * translating world. This is the MID layer (docs/picture-book.md §8): it
+ * moves at the world's speed, 1x, with the ground line. The character jogs
+ * past it and poses at it. `data-station` carries its id for proximity. The
+ * stop's text and its illustration (the far layer) live in a separate panel.
+ */
+import { stationZone, type Station } from "../data/stations";
+import StationObject from "./StationObject.astro";
+
+interface Props {
+  station: Station;
+  x: number;
+}
+const { station, x } = Astro.props;
+
+const H: Record<string, number> = {
+  workbench: 26,
+  desk: 24,
+  shelf: 30,
+  trail: 40,
+  sign: 34,
+  bench: 22,
+  door: 44,
+  // The chronological route.
+  rig: 28,
+  cart: 22,
+  stage: 24,
+  workstation: 24,
+  monitor: 20,
+  finishline: 28,
+};
+const objH = H[station.object] ?? 28;
+const zone = stationZone(station);
+---
+
+<div
+  class="st-scene"
+  data-station={station.id}
+  data-zone-before={zone.before}
+  data-zone-after={zone.after}
+  style={`left:${x}px; height:${objH}vh`}
+>
+  <StationObject kind={station.object} />
+</div>
+
+<style>
+  .st-scene {
+    position: absolute;
+    top: var(--ground-y);
+    transform: translate(-50%, -100%);
+  }
+</style>

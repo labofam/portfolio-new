@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none" stroke="#17171a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <style>path,circle{vector-effect:non-scaling-stroke}</style>
+  <!-- Placeholder: a rig, small in a lot of empty space (replace with Ammar's drawing). -->
+  <path d="M360 300 H500 M372 300 V352 M488 300 V352 M372 318 L488 340 M488 318 L372 340"/>
+  <path d="M408 300 L430 238 L452 300 M430 238 V224 M416 280 H444 M422 262 H438"/>
+  <path d="M470 300 V280 H492 V300"/>
+  <path d="M150 150 q0 -14 22 -14 h20 q16 0 16 14 q0 12 -16 12 h-34 q-8 0 -8 -12z M146 126 H214 M180 126 V136 M208 146 H248 M248 138 V154 M160 170 H200 M166 162 V170 M194 162 V170"/>
+</svg>

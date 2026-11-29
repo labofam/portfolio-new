@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none" stroke="#17171a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <style>path,circle{vector-effect:non-scaling-stroke}</style>
+  <!-- Placeholder: a shelf, nearly filling its half of the frame. -->
+  <path d="M110 40 H530 V380 H110 Z M110 150 H530 M110 262 H530"/>
+  <path d="M140 60 V150 M170 78 V150 M200 60 V150 M232 90 V150"/>
+  <path d="M300 112 H400 V150 H300 Z M420 96 H480 V150 H420 Z"/>
+  <path d="M140 172 H260 V262 H140 Z M290 190 q40 -40 80 0 V262 H290 Z"/>
+  <path d="M150 284 H250 V380 M300 300 H500 V380 M330 300 V380"/>
+</svg>

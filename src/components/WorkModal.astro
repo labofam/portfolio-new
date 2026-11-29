@@ -1,0 +1,266 @@
+---
+/**
+ * The work modal (docs/picture-book.md §5): ONE overlay with two states.
+ *
+ *   list   the work for a stop (or all of it, from the nav)
+ *   piece  one piece in full: title, context, the hand, mockups
+ *
+ * It is a single surface that swaps its contents, with its own back control,
+ * never stacked modals. Opening and closing never navigate, so closing
+ * leaves the visitor exactly where they were in the story. The piece view is
+ * the existing detail modal (title, mono context, the hand, mockups).
+ * It sits above the character on z-index and does not dim him.
+ *
+ * Rendered once per page; populated by scripts/work.ts.
+ */
+---
+
+<div class="modal" data-work-modal role="dialog" aria-modal="true" aria-label="Work" hidden>
+  <div class="modal-backdrop" data-modal-close></div>
+
+  <section class="modal-sheet">
+    <header class="modal-head">
+      <button class="label modal-back" type="button" data-work-back hidden>
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+          <path d="M13 5H1.5M5.5 1L1.5 5L5.5 9" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+        Back
+      </button>
+      <p class="label modal-context" data-modal-context></p>
+      <button class="label modal-close" type="button" data-modal-close aria-label="Close">Close</button>
+    </header>
+
+    <div class="modal-body" data-view="list" data-work-list></div>
+
+    <div class="modal-body" data-view="piece" hidden>
+      <h2 class="title modal-title" tabindex="-1" data-modal-title></h2>
+      <p class="modal-hand" data-modal-hand></p>
+      <div class="modal-mockups" data-modal-mockups></div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60; /* above the character (40) and nav (50); never dims him */
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  @media (width >= 48rem) {
+    .modal {
+      align-items: center;
+      padding: 2rem;
+    }
+  }
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--color-ink) 28%, transparent);
+  }
+  .modal-sheet {
+    position: relative;
+    width: 100%;
+    max-width: 56rem;
+    max-height: 92vh;
+    background: var(--color-porcelain);
+    border: var(--stroke-illustration) solid var(--color-ink);
+    border-radius: 2px 2px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  @media (width >= 48rem) {
+    .modal-sheet {
+      max-height: 86vh;
+      border-radius: 2px;
+    }
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 1.5rem;
+    border-bottom: var(--stroke-illustration) solid var(--color-hairline);
+  }
+  .modal-context {
+    flex: 1;
+    min-width: 0;
+    color: var(--color-graphite);
+    margin: 0;
+    line-height: 1.4;
+  }
+  .modal-back,
+  .modal-close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-graphite);
+    background: none;
+    border: 0;
+    padding: 0.5rem 0;
+    min-height: 44px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  .modal-back[hidden] {
+    display: none;
+  }
+
+  /* Phone: the bar sits at the bottom, in thumb reach. The long context line
+     goes first and takes the full width; Back is under it on the left and
+     Close on the right. The body scrolls above it. */
+  @media (width < 48rem) {
+    .modal-head {
+      order: 2;
+      flex-wrap: wrap;
+      gap: 0 1rem;
+      border-bottom: 0;
+      border-top: var(--stroke-illustration) solid var(--color-hairline);
+      padding: 0.5rem 1.5rem calc(0.25rem + env(safe-area-inset-bottom));
+    }
+    .modal-context {
+      order: 1;
+      flex: 1 0 100%;
+      padding-top: 0.5rem;
+    }
+    .modal-back {
+      order: 2;
+    }
+    .modal-close {
+      order: 3;
+      margin-left: auto;
+    }
+    /* The list has no Back, and its label is short: label and Close share one
+       row, on the same line. */
+    .modal-back[hidden] ~ .modal-context {
+      flex: 1 1 0;
+      padding-top: 0;
+      align-self: center;
+    }
+  }
+  .modal-back:hover,
+  .modal-back:focus-visible,
+  .modal-close:hover,
+  .modal-close:focus-visible {
+    color: var(--color-vermilion);
+    outline: none;
+  }
+
+  .modal-body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 2rem 1.5rem 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .modal-body[hidden] {
+    display: none;
+  }
+  @media (width >= 48rem) {
+    .modal-body {
+      padding: 2.5rem;
+    }
+  }
+
+  /* ── List state: pieces sit directly on the porcelain, with the title and
+        context beneath (no container outline). ── */
+  .modal-body :global(.work-group) {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .modal-body :global(.work-group + .work-group) {
+    margin-top: 1.5rem;
+  }
+  .modal-body :global(.work-group-name) {
+    margin: 0;
+    color: var(--color-graphite);
+  }
+  .modal-body :global(.work-grid) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem 1.5rem;
+  }
+  @media (width >= 40rem) {
+    .modal-body :global(.work-grid) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .modal-body :global(.work-piece) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0;
+    text-align: left;
+    background: none;
+    border: 0;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+  /* A filled block at the piece's ratio, so a missing image reads as absence
+     rather than as a styled frame. Real images swap in here. */
+  .modal-body :global(.work-block),
+  .modal-mockups :global(.mock) {
+    display: block;
+    width: 100%;
+    background: var(--color-hairline);
+    transition: background 0.2s ease;
+  }
+  /* A piece's title in the list: the same Comic CAT title, a step smaller. */
+  .modal-body :global(.work-title) {
+    font-family: var(--font-comic-cat);
+    font-weight: 400;
+    font-size: var(--text-body-lg);
+    line-height: var(--text-stop-heading--line-height);
+    letter-spacing: var(--text-stop-heading--letter-spacing);
+    text-wrap: balance;
+    transition: color 0.2s ease;
+  }
+  .modal-body :global(.work-context) {
+    color: var(--color-graphite);
+    line-height: 1.5;
+  }
+  .modal-body :global(.work-piece:hover .work-title),
+  .modal-body :global(.work-piece:focus-visible .work-title) {
+    color: var(--color-vermilion);
+  }
+  .modal-body :global(.work-piece:focus-visible) {
+    outline: var(--stroke-illustration) solid var(--color-vermilion);
+    outline-offset: 4px;
+  }
+
+  /* ── Piece state: the existing detail modal ── */
+  .modal-title {
+    margin: 0;
+  }
+  .modal-title:focus {
+    outline: none;
+  }
+  .modal-hand {
+    margin: 0;
+    font-size: var(--text-body-lg);
+    color: var(--color-ink);
+    max-width: var(--container-measure);
+  }
+  .modal-mockups {
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  @media (width >= 48rem) {
+    .modal-mockups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,126 @@
+---
+/**
+ * Persistent nav (§5, §9). Two Martian Mono labels, top right.
+ * No hamburger — not enough destinations to justify one.
+ * This is the skip affordance: a hiring manager with eleven tabs
+ * open jumps straight to Work or Contact without walking the path.
+ *
+ * `current` marks the live destination with the one vermilion
+ * element permitted per viewport (§4.1). Pass it per page.
+ */
+interface Props {
+  current?: "work" | "contact" | null;
+}
+const { current = null } = Astro.props;
+
+// Work opens the work modal in place, unfiltered (work.ts intercepts the
+// click); off the landing it goes home and opens it there. Contact opens the
+// shared contact modal in place (initContact intercepts the click); the href
+// is the no-JS fallback to the contact anchor on the landing.
+const base = Astro.url.pathname === "/" ? "" : "/";
+const links = [
+  { id: "work", label: "Work", href: `${base}#work` },
+  { id: "contact", label: "Contact", href: `${base}#contact` },
+] as const;
+---
+
+<nav class:list={["site-nav", { "is-home": Astro.url.pathname === "/" }]} aria-label="Primary">
+  {/* On the landing the name lives beside the character (his persona), so
+      the wordmark is only here on the other pages, as the way home. */}
+  {Astro.url.pathname !== "/" && <a class="label nav-mark" href="/" aria-label="Ammar, home">Ammar</a>}
+  <ul>
+    {
+      links.map((link) => (
+        <li>
+          <a
+            href={link.href}
+            class="label nav-link"
+            data-open={link.id === "contact" ? "door" : undefined}
+            data-work-open={link.id === "work" ? "all" : undefined}
+            aria-current={current === link.id ? "true" : undefined}
+          >
+            {link.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    pointer-events: none; /* only the links take clicks, never the empty bar */
+    /* Safe areas (§5): clear the notch / rounded corners. */
+    padding-top: calc(1.5rem + env(safe-area-inset-top));
+    padding-right: calc(1.5rem + env(safe-area-inset-right));
+    padding-left: calc(1.5rem + env(safe-area-inset-left));
+  }
+  @media (width >= 64rem) {
+    .site-nav {
+      padding-top: calc(2rem + env(safe-area-inset-top));
+      padding-right: calc(3rem + env(safe-area-inset-right));
+      padding-left: calc(3rem + env(safe-area-inset-left));
+    }
+    /* On the landing the nav sits on the same margin as the cover's title
+       and the stops' text. */
+    .site-nav.is-home {
+      padding-inline: clamp(3rem, 7vw, 7.5rem);
+    }
+  }
+  /* The wordmark: the name, in ink, on the left of the same row as Work and
+     Contact. It is the way home. */
+  .nav-mark {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .nav-mark:hover,
+  .nav-mark:focus-visible {
+    color: var(--color-vermilion);
+    outline: none;
+  }
+  .site-nav ul {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+    margin: 0 0 0 auto; /* always on the right, with or without the wordmark */
+    padding: 0;
+  }
+  .nav-link {
+    pointer-events: auto;
+    color: var(--color-graphite);
+    text-decoration: none;
+    /* 44×44 tap target (§5) without visually bloating the label. */
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    transition: color 0.2s ease;
+  }
+  .nav-link:hover,
+  .nav-link:focus-visible {
+    color: var(--color-ink);
+  }
+  /* The one live element — current destination only. */
+  .nav-link[aria-current="true"] {
+    color: var(--color-vermilion);
+  }
+  /* An open station overlay carries its own dismiss; hide the nav so it
+     does not collide with the overlay's Close. */
+  :global(body.ov-open) .site-nav {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease;
+  }
+</style>

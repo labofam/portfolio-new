@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none" stroke="#17171a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <style>path,circle{vector-effect:non-scaling-stroke}</style>
+  <!-- Placeholder: a finish line, the tape already broken, the road carrying on. -->
+  <path d="M170 90 V330 M440 90 V330"/>
+  <path d="M170 120 q30 22 52 6 M440 120 q-26 26 -52 14"/>
+  <path d="M222 126 q-10 18 4 30 M388 134 q12 14 0 30"/>
+  <path d="M120 330 H560 M200 330 L240 360 M300 330 L340 360 M400 330 L440 360"/>
+</svg>

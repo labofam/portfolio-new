@@ -1,0 +1,187 @@
+---
+/**
+ * Loader (§8). A title card, not a load mask: the character jogs in place
+ * for about 2 seconds, then the card clears. It plays the frames in
+ * src/assets/character/loading/ at 6 fps (12 frames = one 2 s cycle); swap
+ * that folder to change it. Full version on first arrival in a session only
+ * (session flag). Hidden by default so there is no loader with JS off or
+ * under reduced-motion — JS reveals it only when it should run, and removes
+ * it after.
+ */
+import Character from "./Character.astro";
+import { CHARACTER_RENDERER } from "../scripts/anim/config";
+
+// (import.meta.glob options must be written inline; Vite ignores them in a variable.)
+// The title card plays the loading clip: every frame in the `loading/` asset
+// folder, in order. Fallbacks, so it is never empty: the first idle frame
+// (still), then the wireframe (drawn in stroke by stroke) when the SVG
+// renderer is selected or no art exists yet.
+const natural = ([a]: [string, string], [b]: [string, string]) => a.localeCompare(b, undefined, { numeric: true });
+const frameUrls = Object.entries(import.meta.glob<string>("/src/assets/character/loading/*.{webp,WEBP,png,PNG,avif,AVIF}", {
+    eager: true,
+    query: "?url",
+    import: "default",
+  }),
+)
+  .sort(natural)
+  .map(([, url]) => url);
+const idleUrls = Object.entries(import.meta.glob<string>("/src/assets/character/idle/*.{webp,WEBP,png,PNG,avif,AVIF}", {
+    eager: true,
+    query: "?url",
+    import: "default",
+  }),
+)
+  .sort(natural)
+  .map(([, url]) => url);
+const poster = frameUrls[0] ?? idleUrls[0];
+const useArt = CHARACTER_RENDERER === "sprite" && !!poster;
+---
+
+<div class="loader" data-loader data-frames={frameUrls.length > 1 ? JSON.stringify(frameUrls) : undefined}>
+  <p class="loader-line">This is Ammar. He designs software, and he draws the pictures that go in it.</p>
+  <div class="loader-stage">
+    <div class="loader-char" data-art={useArt ? "sprite" : "svg"}>
+      {useArt ? <img class="loader-img" src={poster} alt="" decoding="async" /> : <Character mode="svg" />}
+    </div>
+  </div>
+</div>
+
+<script>
+  const KEY = "ammar-visited";
+  const FPS = 6; // the loading clip's frame rate
+  const SHOW_MS = 3600; // how long the title page stays up (it has a sentence to read)
+  const el = document.querySelector<HTMLElement>("[data-loader]");
+  if (el) {
+    const seen = (() => {
+      try {
+        return sessionStorage.getItem(KEY);
+      } catch {
+        return null;
+      }
+    })();
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (seen || reduce) {
+      el.remove();
+    } else {
+      try {
+        sessionStorage.setItem(KEY, "1");
+      } catch {}
+      el.classList.add("is-active");
+
+      // Jog in place: step the loading frames at 6 fps from the moment the
+      // card appears. Frames are preloaded; a frame that has not arrived yet
+      // simply holds the previous one.
+      const frames: string[] = JSON.parse(el.dataset.frames || "[]");
+      const img = el.querySelector<HTMLImageElement>(".loader-img");
+      if (img && frames.length > 1) {
+        const cache = frames.map((url) => {
+          const im = new Image();
+          im.src = url;
+          return im;
+        });
+        const t0 = performance.now();
+        const tick = () => {
+          const i = Math.floor(((performance.now() - t0) / 1000) * FPS) % cache.length;
+          if (cache[i].complete && img.src !== cache[i].src) img.src = cache[i].src;
+          if (el.isConnected) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+
+      setTimeout(() => el.classList.add("is-done"), SHOW_MS);
+      setTimeout(() => el.remove(), SHOW_MS + 400); // after the 0.3s fade
+    }
+  }
+</script>
+
+<style>
+  .loader {
+    display: none;
+  }
+  .loader.is-active {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    padding: 1.5rem;
+    background: var(--color-porcelain);
+  }
+  /* The title page: one sentence, Switzer (Comic CAT is for the hero and the
+     stop headings only). */
+  .loader-line {
+    margin: 0;
+    max-width: 24ch;
+    text-align: center;
+    font-size: var(--text-body-lg);
+    line-height: var(--text-body-lg--line-height);
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+  .loader.is-done {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  .loader-stage {
+    position: relative;
+    width: min(60vw, 240px);
+    aspect-ratio: 1 / 1;
+  }
+  .loader-char {
+    position: absolute;
+    left: 50%;
+    bottom: 12%;
+    height: 72%;
+    aspect-ratio: 120 / 192;
+    transform: translateX(-50%);
+  }
+  /* Drawn art: rises in gently, since a raster frame cannot be drawn stroke
+     by stroke. Its frame is 3:4, taller than the wireframe's. */
+  .loader-char[data-art="sprite"] {
+    aspect-ratio: 3 / 4;
+    height: 92%;
+    bottom: 2%;
+  }
+  .loader-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    opacity: 0;
+  }
+  .loader.is-active .loader-img {
+    animation: loader-rise 0.25s ease-out forwards;
+  }
+  @keyframes loader-rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Wireframe fallback: draw the character in, stroke by stroke. */
+  .loader.is-active .loader-char :global(path),
+  .loader.is-active .loader-char :global(circle),
+  .loader.is-active .loader-char :global(rect) {
+    stroke-dasharray: 420;
+    stroke-dashoffset: 420;
+    animation: loader-draw 0.6s ease forwards;
+    animation-delay: 0.15s;
+  }
+  @keyframes loader-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+</style>

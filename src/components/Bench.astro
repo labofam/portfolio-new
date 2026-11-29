@@ -1,0 +1,183 @@
+---
+/**
+ * Bench (docs/picture-book.md §3). Like the other stops: its heading top
+ * left (Comic CAT), its illustration, and the testimonials as the body. They
+ * come one at a time as the walk continues, each fading in from the bottom,
+ * holding at the centre, then fading out to the top as the next rises, all
+ * driven by scroll, until the character reaches the finish line. Desktop and
+ * mobile alike. Placeholder quotes; they must not ship.
+ */
+import { testimonials } from "../data/testimonials";
+import { stations } from "../data/stations";
+import SceneArt from "./SceneArt.astro";
+interface Props {
+  num?: string; // no longer drawn; callers may still pass it
+}
+const bench = stations.find((s) => s.id === "bench")!;
+---
+
+<section class="bench" data-bench data-spread="bench" aria-label={bench.heading}>
+  <div class="bench-top">
+    <h2 class="bench-line" data-a="heading" data-lines>{bench.heading}</h2>
+    <SceneArt id="bench" class="bench-art" />
+  </div>
+
+  <div class="bench-stage">
+    {
+      testimonials.map((t, i) => (
+        <figure class="quote" data-q={i}>
+          <blockquote class="quote-text">{t.quote}</blockquote>
+          <figcaption class="label quote-by">
+            {t.name} · {t.role}
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const bench = document.querySelector<HTMLElement>("[data-bench]");
+  const scene = document.querySelector<HTMLElement>('[data-station="bench"]');
+  const character = document.querySelector<HTMLElement>(".character");
+  if (bench && scene && character) {
+    const quotes = Array.from(bench.querySelectorAll<HTMLElement>(".quote"));
+    const SEG = 640; // scroll px per testimonial
+    const ZONE = SEG * quotes.length; // total bench span (kept < the gap to the Door)
+    const TRAVEL = 64; // px the quote rises through
+    let arrival = 0;
+    const recompute = () => {
+      const c = character.getBoundingClientRect();
+      arrival = scene.offsetLeft - (c.left + c.width / 2);
+    };
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const d = window.scrollY - arrival;
+      const inZone = d > -SEG * 0.5 && d < ZONE;
+      bench.classList.toggle("is-shown", inZone);
+      if (!inZone) return;
+      quotes.forEach((q, i) => {
+        const p = (d - i * SEG) / SEG; // local progress 0..1 for this quote
+        if (p <= 0 || p >= 1) {
+          q.style.opacity = "0";
+          q.style.transform = `translateY(calc(-50% + ${(p <= 0 ? TRAVEL : -TRAVEL).toFixed(0)}px))`;
+          return;
+        }
+        const op = Math.cos((p - 0.5) * Math.PI); // 0 at edges, 1 at centre
+        const ty = (0.5 - p) * 2 * TRAVEL; // +down at start -> 0 -> up at end
+        q.style.opacity = op.toFixed(3);
+        q.style.transform = `translateY(calc(-50% + ${ty.toFixed(1)}px))`;
+      });
+    };
+    recompute();
+    update();
+    addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    addEventListener("resize", () => { recompute(); update(); }, { passive: true });
+  }
+</script>
+
+<style>
+  /* Same three stacks as every stop: heading, scene (ending on the ground
+     line), then the body, which here is the testimonials. */
+  .bench {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .bench.is-shown,
+  .bench.is-on {
+    visibility: visible;
+  }
+  .bench-top {
+    flex: none;
+    box-sizing: border-box;
+    height: var(--ground-y);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: 0.5rem;
+    padding: var(--spread-top) var(--spread-margin) 0;
+  }
+
+  /* Comic CAT: a title. Arrives line by line (scripts/spreads.ts). */
+  .bench-line {
+    position: relative;
+    z-index: 4;
+    margin: 0;
+    font-family: var(--font-comic-cat);
+    font-weight: 400;
+    font-size: var(--text-stop-heading);
+    line-height: var(--text-stop-heading--line-height);
+    letter-spacing: var(--text-stop-heading--letter-spacing);
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+
+  /* One testimonial at a time, centred in the space under the ground line. */
+  .bench-stage {
+    position: relative;
+    z-index: 4;
+    flex: 1;
+    margin: 0 var(--spread-margin);
+    min-height: 0;
+  }
+  .quote {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: auto;
+    width: min(100%, 600px);
+    margin: 0;
+    opacity: 0;
+    will-change: opacity, transform;
+  }
+  .quote-text {
+    margin: 0;
+    color: var(--color-ink);
+    font-size: var(--text-stop-body);
+    line-height: var(--text-stop-body--line-height);
+  }
+  .quote-by {
+    display: block;
+    margin-top: 0.75rem;
+    color: var(--color-graphite);
+  }
+
+  @media (width >= 64rem) {
+    .bench {
+      inset: 0 0 calc(100% - var(--ground-y)) 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      column-gap: clamp(2rem, 5vw, 6rem);
+      row-gap: 1rem;
+      padding: var(--spread-top) var(--spread-margin) 0;
+    }
+    .bench-top {
+      display: contents;
+    }
+    .bench-line {
+      grid-column: 1;
+      grid-row: 1;
+      max-width: 16ch;
+    }
+    .bench :global(.bench-art) {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: start;
+      justify-self: start;
+      width: min(100%, 24rem);
+      height: 14vh;
+    }
+    .bench-stage {
+      grid-column: 2;
+      grid-row: 1 / -1;
+      margin: 0;
+      min-height: 40vh;
+    }
+  }
+</style>

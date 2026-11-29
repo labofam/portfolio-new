@@ -1,0 +1,251 @@
+---
+/**
+ * Geometric line objects for the stations (§4.6). Ink, single
+ * 1.5px stroke, no fill, no texture — drawn as if with a compass and
+ * ruler. Each viewBox has its baseline at the bottom so the object
+ * sits ON the ground line. These are NOT the character: no hand-drawn
+ * line, no colour. The world is the machine; he is the hand.
+ *
+ * SWAPPABLE: if a file named after the object sits in src/assets/scenes/
+ * (rig.svg, cart.png, ...), that picture is shown instead of the drawing
+ * below, which stays as the fallback. See src/assets/scenes/README.md.
+ */
+import type { StationObjectKind } from "../data/stations";
+interface Props {
+  kind: StationObjectKind;
+}
+const { kind } = Astro.props;
+
+// Your own artwork for this object, if the file exists. The options must be
+// written inline: Vite ignores them when they live in a variable.
+const files = import.meta.glob<string>("/src/assets/scenes/*.{svg,SVG,webp,WEBP,png,PNG,avif,AVIF}", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+const custom = Object.entries(files).find(
+  ([path]) =>
+    path
+      .split("/")
+      .pop()!
+      .replace(/\.[^.]+$/, "")
+      .toLowerCase() === kind,
+)?.[1];
+
+// viewBox per object; width scales from height via aspect ratio. The height
+// of each box ENDS at the object's lowest stroke, so the bottom edge of the
+// box is the object's footing and sits exactly on the ground line. (They used
+// to be 2 units taller, which lifted every object off the line.) An object
+// with no entry here has not been drawn yet and renders nothing.
+const boxes: Partial<Record<StationObjectKind, string>> = {
+  workbench: "0 0 170 118",
+  desk: "0 0 170 118",
+  shelf: "0 0 110 148",
+  trail: "0 0 110 148",
+  sign: "0 0 140 138",
+  bench: "0 0 170 116",
+  door: "0 0 100 158",
+  // The chronological route (docs/chronological-brief.md §8).
+  rig: "0 0 240 150",
+  cart: "0 0 190 128",
+  stage: "0 0 230 130",
+  workstation: "0 0 190 118",
+  monitor: "0 0 120 110",
+  finishline: "0 0 190 140",
+};
+const viewBox = boxes[kind];
+---
+
+{custom ? (
+  <img class={`obj obj-img obj-${kind}`} src={custom} alt="" aria-hidden="true" decoding="async" />
+) : viewBox && (
+<svg class={`obj obj-${kind}`} viewBox={viewBox} fill="none" aria-hidden="true">
+  {
+    kind === "workbench" && (
+      <>
+        <path d="M18 46 H152" />
+        <path d="M18 46 V54 H152 V46" />
+        <path d="M30 54 V118 M140 54 V118 M30 108 H140" />
+        <path d="M58 46 V26 H84 V46" />
+        <path d="M96 46 V30 H132 V46 M96 38 H132" />
+      </>
+    )
+  }
+  {
+    kind === "desk" && (
+      <>
+        <path d="M20 60 H150 V68 H20 Z" />
+        <path d="M28 68 V118 M142 68 V118" />
+        <path d="M62 20 H112 V50 H62 Z" />
+        <path d="M87 50 V60 M74 60 H100" />
+      </>
+    )
+  }
+  {
+    kind === "shelf" && (
+      <>
+        <path d="M22 12 H88 V148 H22 Z" />
+        <path d="M22 50 H88 M22 90 H88 M22 128 H88" />
+        <path d="M34 12 V50 M46 16 V50 M58 12 V50" />
+        <path d="M34 90 V128 M46 90 V128" />
+      </>
+    )
+  }
+  {
+    kind === "trail" && (
+      <>
+        <path d="M55 24 V148" />
+        <path d="M55 36 H92 L102 48 L92 60 H55" />
+        <path d="M55 70 H26 L16 82 L26 94 H55" />
+        <path d="M10 148 Q55 136 100 148" />
+      </>
+    )
+  }
+  {
+    kind === "sign" && (
+      <>
+        <path d="M22 18 V138" />
+        <path d="M22 22 H112" />
+        <path d="M44 22 V46 M100 22 V46" />
+        <path d="M32 46 H112 V92 H32 Z" />
+        <path d="M44 64 H100 M44 76 H86" />
+      </>
+    )
+  }
+  {
+    kind === "bench" && (
+      <>
+        <path d="M24 74 H146" />
+        <path d="M24 74 V54 H132" />
+        <path d="M24 64 H132" />
+        <path d="M36 74 V116 M120 74 V116" />
+        <path d="M36 92 H120" />
+      </>
+    )
+  }
+  {
+    kind === "door" && (
+      <>
+        <path d="M14 10 H86 V158 H14" />
+        <path d="M22 18 H78 V158 H22 Z" />
+        <path d="M30 28 H70 V74 H30 Z" />
+        <path d="M30 86 H70 V140 H30 Z" />
+        <circle cx="68" cy="110" r="3" />
+      </>
+    )
+  }
+  {
+    /* An offshore platform: four splayed legs with cross-bracing, a deck, a
+       derrick, a crane, a cabin and a flare stack. */
+    kind === "rig" && (
+      <>
+        <path d="M40 150 L48 72 M82 150 L86 72 M158 150 L154 72 M200 150 L192 72" />
+        <path d="M42 132 L84 104 M83 132 L45 104 M157 132 L195 104 M198 132 L156 104" />
+        <path d="M26 72 H214 V60 H26 Z" />
+        <path d="M62 60 L83 8 L104 60" />
+        <path d="M68 46 H98 M73 32 H93 M78 20 H88" />
+        <path d="M68 46 L93 32 M98 46 L73 32 M73 32 L88 20 M93 32 L78 20" />
+        <path d="M116 60 V34 L150 14 M150 14 V32" />
+        <path d="M148 60 V46 H192 V60" />
+        <path d="M156 46 V38 H184 V46" />
+        <path d="M214 60 V30" />
+        <path d="M214 30 Q209 24 214 18 Q219 24 214 30" />
+      </>
+    )
+  }
+  {
+    /* A street food cart: a body on two wheels, a pot on the counter, a
+       canopy on two poles with a hanging sign, a push handle. */
+    kind === "cart" && (
+      <>
+        <path d="M30 78 H150 V106 H30 Z" />
+        <path d="M26 78 H154" />
+        <circle cx="56" cy="116" r="12" />
+        <circle cx="124" cy="116" r="12" />
+        <circle cx="56" cy="116" r="3" />
+        <circle cx="124" cy="116" r="3" />
+        <path d="M150 92 L178 80 L178 70" />
+        <path d="M44 78 V30 M136 78 V30" />
+        <path d="M22 30 L38 12 H142 L158 30 Z" />
+        <path d="M64 30 V42 H116 V30" />
+        <path d="M62 78 V66 H88 V78 M60 66 H90" />
+        <path d="M70 60 Q66 54 70 48" />
+      </>
+    )
+  }
+  {
+    /* A stage: a low platform, a backdrop frame behind it, and a lighting
+       stand at each end. */
+    kind === "stage" && (
+      <>
+        <path d="M10 112 H220 V130 H10 Z" />
+        <path d="M52 112 V30 H178 V112" />
+        <path d="M62 112 V40 H168 V112" />
+        <path d="M24 112 V52 M24 90 L14 112 M24 90 L34 112" />
+        <path d="M14 52 H34 L30 40 H18 Z" />
+        <path d="M206 112 V52 M206 90 L196 112 M206 90 L216 112" />
+        <path d="M196 52 H216 L212 40 H200 Z" />
+      </>
+    )
+  }
+  {
+    /* A desk with two monitors. */
+    kind === "workstation" && (
+      <>
+        <path d="M16 60 H174 V68 H16 Z" />
+        <path d="M24 68 V118 M166 68 V118" />
+        <path d="M34 20 H92 V52 H34 Z M63 52 V60 M50 60 H76" />
+        <path d="M98 20 H156 V52 H98 Z M127 52 V60 M114 60 H140" />
+      </>
+    )
+  }
+  {
+    /* A single monitor on a stand. The screen is left empty: nothing readable. */
+    kind === "monitor" && (
+      <>
+        <path d="M16 10 H104 V76 H16 Z" />
+        <path d="M23 17 H97 V69 H23 Z" />
+        <path d="M60 76 V100" />
+        <path d="M36 100 H84 V110 H36 Z" />
+      </>
+    )
+  }
+  {
+    /* The finish line: two posts with a tape slung across them. */
+    kind === "finishline" && (
+      <>
+        <path d="M30 140 V18 M160 140 V18" />
+        <circle cx="30" cy="14" r="4" />
+        <circle cx="160" cy="14" r="4" />
+        <path d="M16 140 H44 M146 140 H174" />
+        <path d="M30 40 Q95 60 160 40" />
+        <path d="M30 48 Q95 68 160 48" />
+        <path d="M30 40 V48 M160 40 V48" />
+      </>
+    )
+  }
+</svg>
+)}
+
+<style>
+  .obj {
+    height: 100%;
+    width: auto;
+    display: block;
+    overflow: visible;
+  }
+  /* The global img { max-width: 100% } collapses an image to 0 wide inside a
+     container that sizes itself to its content; this one must be free. */
+  .obj-img {
+    max-width: none;
+  }
+  .obj path,
+  .obj circle {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: var(--stroke-illustration);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+</style>

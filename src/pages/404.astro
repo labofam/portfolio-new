@@ -1,0 +1,96 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Character from "../components/Character.astro";
+
+// 404 (COPY.md §7). Conventional page; the character idles on the ground
+// line. No walk, no persistent mechanic.
+---
+
+<Layout title="404 · Ammar" showNav={false}>
+  <main class="nf">
+    <div class="nf-copy wrap">
+      <p class="label">404</p>
+      <h1 class="title nf-line">He walked somewhere that does not exist yet.</h1>
+      <a class="label nf-home" href="/">Go home →</a>
+    </div>
+
+    <div class="nf-ground" aria-hidden="true"></div>
+    <div class="nf-char" aria-hidden="true">
+      <Character mode="svg" />
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .nf {
+    position: relative;
+    min-height: 100svh;
+    overflow: hidden;
+  }
+  .nf-copy {
+    padding-top: 16vh;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .nf-copy .label {
+    color: var(--color-graphite);
+  }
+  .nf-line {
+    margin: 0;
+    max-width: 18ch;
+  }
+  .nf-home {
+    width: fit-content;
+    color: var(--color-ink);
+    text-decoration: none;
+    border-bottom: var(--stroke-illustration) solid transparent;
+    padding-bottom: 0.25rem;
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .nf-home:hover,
+  .nf-home:focus-visible {
+    color: var(--color-vermilion);
+    border-color: var(--color-vermilion);
+    outline: none;
+  }
+
+  .nf-ground {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 82%;
+    border-top: var(--stroke-illustration) solid var(--color-ink);
+  }
+  .nf-char {
+    position: absolute;
+    left: 50%;
+    top: 82%;
+    height: 40vh;
+    aspect-ratio: 120 / 192;
+    transform: translate(-50%, -100%);
+    animation: nf-idle 3.6s ease-in-out infinite;
+  }
+  @media (width >= 64rem) {
+    .nf-char {
+      left: 58%;
+      height: 46vh;
+    }
+  }
+  @keyframes nf-idle {
+    0%,
+    100% {
+      transform: translate(-50%, -100%);
+    }
+    50% {
+      transform: translate(-50%, calc(-100% - 6px));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nf-char {
+      animation: none;
+    }
+  }
+</style>

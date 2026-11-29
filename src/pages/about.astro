@@ -1,0 +1,163 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ContactOverlay from "../components/ContactOverlay.astro";
+import { aboutIntro } from "../data/about";
+
+// /about (build order §11, step 19). Copy is COPY.md §6 verbatim.
+// Per Ammar: no employer is named here except Juvare, Hostinger and
+// Novo Nordisk — the draft names none, so it stands as written. The
+// "looking for roles" line is removed from /about (it lives only at the
+// Door now); the close is a plain link back to contact.
+// View transitions are the §13 open item, deferred to the loader pass.
+---
+
+<Layout title="About · Ammar" nav={null}>
+  <main class="wrap about">
+    <p class="label about-eyebrow">About</p>
+
+    <div class="about-lede">
+      {aboutIntro.map((p) => <p class="text-body-lg">{p}</p>)}
+    </div>
+
+    <section class="about-section">
+      <h2 class="title">How I work</h2>
+      <p class="about-body">I run every project through the same four steps, and I do not skip them.</p>
+      <dl class="framework">
+        <div class="fw-step">
+          <dt>Idea</dt>
+          <dd>The rough version, before it has been argued with.</dd>
+        </div>
+        <div class="fw-step">
+          <dt>Define</dt>
+          <dd>
+            Customer, pain, outcome, mechanism, pricing, proof. Six questions,
+            answered properly. Most projects that fail, failed here and nobody
+            noticed until later.
+          </dd>
+        </div>
+        <div class="fw-step">
+          <dt>Design</dt>
+          <dd>The magic moment, the landing page, onboarding, the design system. In that order.</dd>
+        </div>
+        <div class="fw-step">
+          <dt>Build</dt>
+          <dd>Execution, against a brief that is already settled.</dd>
+        </div>
+      </dl>
+      <p class="about-body">
+        The order is the point. Building before defining is the most expensive
+        mistake available to a designer, and it is the one the tools now make
+        easiest.
+      </p>
+    </section>
+
+    <section class="about-section">
+      <h2 class="title">On AI</h2>
+      <p class="about-body">
+        I use AI daily. It writes code I would have written slower, it explores
+        directions I would not have tried, and it is a good argument partner.
+      </p>
+      <p class="about-body">
+        It did not draw the character on this site. It could not, and that is
+        the point. Every frame of him is drawn by hand, which is the one thing
+        on this page a machine could not have produced.
+      </p>
+    </section>
+
+    <section class="about-section">
+      <h2 class="title">Running</h2>
+      <p class="about-body">
+        I run long distances. Not competitively. It is where I work out what I
+        actually think about a problem, which is why there is a trail on this
+        site.
+      </p>
+    </section>
+
+    {/* Back returns to the Trail section this page opened from; Contact
+        (primary) sits on the right, as everywhere. */}
+    <div class="about-foot">
+      <a class="label btn btn-outline" href="/">← Back</a>
+      <button class="label btn btn-primary" type="button" data-open="door">Contact</button>
+    </div>
+  </main>
+
+  {/* The one shared full-screen contact modal, opened by the button above. */}
+  <ContactOverlay />
+</Layout>
+
+<script>
+  import { initContact } from "../scripts/contact";
+  initContact();
+</script>
+
+<style>
+  .about {
+    padding-block: 10rem 8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+  }
+  .about-eyebrow {
+    color: var(--color-graphite);
+  }
+  .about-lede {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-width: var(--container-measure);
+  }
+  .about-lede .text-body-lg {
+    margin: 0;
+  }
+  .about-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-width: var(--container-measure);
+  }
+  .about-section .title {
+    margin: 0;
+  }
+  .about-body {
+    margin: 0;
+    color: var(--color-graphite);
+  }
+
+  /* Idea / Define / Design / Build. The order is the point. */
+  .framework {
+    margin: 0.5rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .fw-step {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    padding-top: 1.5rem;
+    border-top: var(--stroke-illustration) solid var(--color-hairline);
+  }
+  .fw-step dt {
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+  .fw-step dd {
+    margin: 0;
+    color: var(--color-graphite);
+  }
+  @media (width >= 48rem) {
+    .fw-step {
+      grid-template-columns: 8rem 1fr;
+      gap: 2rem;
+      align-items: baseline;
+    }
+  }
+
+  /* Footer actions: Back (outline) then Contact (primary) on the right. */
+  .about-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+  }
+</style>

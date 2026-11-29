@@ -1,0 +1,275 @@
+@import "tailwindcss";
+
+/* ───────────────────────────────────────────────────────────
+   FONTS — self-hosted, Latin subset, woff2, font-display: swap
+   Two families only. No third face anywhere on the site.
+   ─────────────────────────────────────────────────────────── */
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/switzer-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/switzer-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Martian Mono";
+  src: url("/fonts/martianmono-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+/* Comic CAT: a unicase face for TITLES: the hero statement, the stop headings
+   and every title and heading after them (the work modal's titles, the
+   contact title and form heading, page titles). Lowercase codepoints map to a
+   second set of capitals, so everything set in it reads as capitals. It is
+   never used for body text, labels, the nav, buttons, form fields or the
+   styleguide: those stay in Switzer and Martian Mono. Use the `title`
+   utility below, so every title shares one style. */
+@font-face {
+  font-family: "Comic CAT";
+  src: url("/fonts/comiccat-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ───────────────────────────────────────────────────────────
+   DESIGN TOKENS  (§4 of the brief)
+   The single source of truth. Build every component from these.
+   No arbitrary values in markup — if a value is missing, add it
+   HERE first.
+   ─────────────────────────────────────────────────────────── */
+@theme {
+  /* — Colour (§4.1). PROVISIONAL hex, chosen on reasoning not on
+       screen. Adjust once Switzer renders on porcelain; this is
+       the one edit site that takes. — */
+  --color-porcelain: #f2f0eb; /* page ground                    */
+  --color-ink:       #17171a; /* text, line illustration, ground */
+  --color-graphite:  #6c6c71; /* secondary text, mono labels (4.59:1 on porcelain) */
+  --color-vermilion: #c04223; /* THE one live element (4.56:1 on porcelain) */
+  --color-hairline:  #dddad3; /* rules, card edges, dividers      */
+
+  /* — Type families (§4.2). Two faces, no third. — */
+  --font-sans: "Switzer", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "Martian Mono", ui-monospace, "SF Mono", "Cascadia Mono",
+    Menlo, Consolas, monospace;
+  /* The third face. Titles only (see @font-face and the `title` utility). */
+  --font-comic-cat: "Comic CAT", "Switzer", ui-sans-serif, system-ui, sans-serif;
+
+  /* — Type scale (§4.2). Fluid via clamp(); mobile handled by the
+       scale itself. Each token carries size + line-height + weight
+       + tracking so `text-display` etc. apply the full style. — */
+  --text-display: clamp(2.5rem, 8vw, 6rem);
+  --text-display--line-height: 1;
+  --text-display--font-weight: 500;
+  --text-display--letter-spacing: -0.03em;
+
+  /* The stop heading (Comic CAT, all capitals, so the tracking opens a little)
+     and the stop body (Switzer). docs/picture-book.md §10. */
+  --text-stop-heading: clamp(1.5rem, 3.5vw, 2.75rem);
+  --text-stop-heading--line-height: 1.15;
+  --text-stop-heading--letter-spacing: 0.04em;
+  --text-stop-body: clamp(1rem, 1.6vw, 1.25rem);
+  --text-stop-body--line-height: 1.6;
+
+  /* The hero statement in Comic CAT: the cover title, so the largest type on
+     the site after the display scale. Held to a 750px measure, so it wraps to
+     about five lines; the size follows the width and also the height, so five
+     lines always end above his head on a short laptop. A phone holds 1.625rem
+     (it stacks above the scene there). */
+  --text-hero: clamp(1.625rem, min(3.9vw, 6vh), 4rem);
+  --text-hero--letter-spacing: 0.04em;
+
+  --text-h1: clamp(2rem, 5vw, 3.5rem);
+  --text-h1--line-height: 1.05;
+  --text-h1--font-weight: 500;
+  --text-h1--letter-spacing: -0.02em;
+
+  --text-h2: clamp(1.5rem, 3vw, 2.25rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--font-weight: 500;
+  --text-h2--letter-spacing: -0.01em;
+
+  --text-body-lg: clamp(1.125rem, 2vw, 1.375rem);
+  --text-body-lg--line-height: 1.5;
+  --text-body-lg--font-weight: 400;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-body--font-weight: 400;
+
+  --text-label: 0.6875rem; /* 11px — the identity-carrying size   */
+  --text-label--line-height: 1;
+  --text-label--font-weight: 400;
+  --text-label--letter-spacing: 0.08em;
+
+  /* — Measure (§4.2). Body caps at 65ch. — */
+  --container-measure: 65ch;
+
+  /* — Breakpoints (§4.5). These match Tailwind's defaults exactly;
+       declared here so the system is self-documenting. lg(1024) is
+       where the character mechanic switches to desktop behaviour. — */
+  --breakpoint-sm: 40rem;   /* 640  large phone   */
+  --breakpoint-md: 48rem;   /* 768  tablet        */
+  --breakpoint-lg: 64rem;   /* 1024 small laptop  */
+  --breakpoint-xl: 80rem;   /* 1280 desktop       */
+
+  /* — Illustration (§4.6). Single stroke weight, 1.5px at 1x. Applied
+       with vector-effect: non-scaling-stroke so it holds at any scale. — */
+  --stroke-illustration: 1.5px;
+}
+
+/* ───────────────────────────────────────────────────────────
+   SPACING (§4.3)
+   8px rhythm on a 4px base. Tailwind's default spacing scale
+   (--spacing: 0.25rem) already yields exactly the approved steps:
+     1→4  2→8  4→16  6→24  8→32  12→48  16→64  24→96  32→128  48→192
+   The styleguide is the enforcement surface — treat these ten
+   steps as the whole vocabulary; nothing outside them.
+   ─────────────────────────────────────────────────────────── */
+
+/* ───────────────────────────────────────────────────────────
+   SYSTEM UTILITIES
+   Composite styles the type tokens can't carry on their own.
+   ─────────────────────────────────────────────────────────── */
+
+/* The single most identity-carrying rule in the system (§4.2):
+   every label, button, caption, metadata line and nav item.
+   Always Martian Mono, always uppercase, always 0.08em tracking,
+   always 11px. There are no mixed-case labels anywhere. */
+@utility label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Site container (§4.4): max 1440px, generous outer margins,
+   gutters 24px mobile / 48px desktop. */
+@utility wrap {
+  width: 100%;
+  max-width: 90rem; /* 1440px */
+  margin-inline: auto;
+  padding-inline: 1.5rem; /* 24px */
+}
+@media (width >= 64rem) {
+  .wrap {
+    padding-inline: 3rem; /* 48px */
+  }
+}
+
+/* A title: Comic CAT, one weight, capitals, the tracking opened. One style for
+   every heading and title on the site, so they all read as the same voice.
+   The size is the stop heading's; a smaller title overrides font-size only. */
+@utility title {
+  font-family: var(--font-comic-cat);
+  font-weight: 400;
+  font-size: var(--text-stop-heading);
+  line-height: var(--text-stop-heading--line-height);
+  letter-spacing: var(--text-stop-heading--letter-spacing);
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+/* Buttons (§5). Two kinds, used site-wide so a Contact or a Back reads
+   identically wherever it appears: one primary (the vermilion fill, no
+   arrow) and one outline. Compose with `.label` for the mono text. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.875rem 1.75rem;
+  border-radius: 2px;
+  text-decoration: none;
+  cursor: pointer;
+  border: var(--stroke-illustration) solid transparent;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.btn-primary {
+  background: var(--color-vermilion);
+  color: var(--color-porcelain);
+}
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  background: var(--color-ink);
+  outline: none;
+}
+.btn-outline {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: var(--color-ink);
+}
+.btn-outline:hover,
+.btn-outline:focus-visible {
+  background: var(--color-ink);
+  color: var(--color-porcelain);
+  outline: none;
+}
+
+/* ───────────────────────────────────────────────────────────
+   BASE
+   ─────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: light; /* single designed surface, no dark mode v1 */
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--color-porcelain);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+::selection {
+  background-color: var(--color-vermilion);
+  color: var(--color-porcelain);
+}
+
+/* Line-by-line text (scripts/spreads.ts). The script splits an element marked
+   data-lines into one block per rendered line and reveals them in order as
+   the visitor scrolls. Until it has split, the text is simply not shown. */
+[data-lines]:not(.is-split) {
+  opacity: 0;
+}
+[data-lines] .ln {
+  display: block;
+  white-space: nowrap;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Reduced motion is a real version of the site (§9), not a
+   degraded fallback. Global guard; component-level handling lives
+   with the mechanic. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

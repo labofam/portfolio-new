@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none" stroke="#17171a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <style>path,circle{vector-effect:non-scaling-stroke}</style>
+  <!-- Placeholder: several screens, in different places, one interface. -->
+  <path d="M60 90 H220 V190 H60 Z M80 112 H200 M80 134 H150 M80 156 H120"/>
+  <path d="M290 150 H470 V270 H290 Z M312 174 H448 M312 198 H400 M312 222 H360"/>
+  <path d="M170 250 H290 V330 H170 Z M186 270 H274 M186 290 H240" />
+  <path d="M500 60 H590 V150 H500 Z M514 80 H576 M514 98 H550"/>
+  <path d="M520 300 q18 -30 36 0 M560 290 q14 -26 30 4"/>
+</svg>

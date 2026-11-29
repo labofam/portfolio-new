@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none" stroke="#17171a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <style>path,circle{vector-effect:non-scaling-stroke}</style>
+  <!-- Placeholder: a half-built festival stage. -->
+  <path d="M110 300 H480 V250 H110 Z M130 250 V120 H460 V250"/>
+  <path d="M130 120 L460 250 M460 120 L130 250 M295 120 V250"/>
+  <path d="M130 120 V92 M460 120 V92 M130 92 H460"/>
+  <path d="M520 316 L548 124 M566 316 L594 124 M526 270 H570 M532 226 H576 M538 182 H582 M544 148 H588"/>
+  <path d="M480 300 q40 20 20 40 t-60 12 t-80 4"/>
+</svg>
